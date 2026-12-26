@@ -1789,44 +1789,76 @@ function renderDailyHistogramMatrix() {
 }
 let activeMetradosTaskId = null;
 let tempMetradosList = [];
+let metradosDateList = [];
+
+function getMetradosDateRange(task) {
+    const start = parseLocalDate(appState.timelineStart);
+    const totalDays = (Number(appState.timelineWeeks) || 1) * 7;
+    const base = dateListBetween(start, addDays(start, totalDays - 1));
+    // Si la OTM tiene fechas programadas fuera del rango actual, las incluimos también
+    const extra = [
+        ...getPlannedScheduledDatesForTask(task),
+        ...getEffectiveScheduledDates(task)
+    ];
+    return [...new Set([...base, ...extra])].sort();
+}
+
+function sumMapValues(obj) {
+    if (!obj || typeof obj !== 'object') return 0;
+    return Object.values(obj).reduce((s, v) => s + (Number(v) || 0), 0);
+}
 
 function calculateTaskProgressFromMetrados(task) {
     if (!task || !Array.isArray(task.metrados) || task.metrados.length === 0) {
-        return { hasMetrados: false, progress: Number(task?.progress) || 0, evHH: 0, totalWeight: 0 };
+        return { hasMetrados: false, progress: Number(task?.progress) || 0, progPct: 0, evHH: 0, totalWeight: 0 };
     }
     const valid = task.metrados.filter(m => (Number(m.total) || 0) > 0);
     if (valid.length === 0) {
-        return { hasMetrados: false, progress: Number(task.progress) || 0, evHH: 0, totalWeight: 0 };
+        return { hasMetrados: false, progress: Number(task.progress) || 0, progPct: 0, evHH: 0, totalWeight: 0 };
     }
 
     const totalWeight = valid.reduce((s, m) => s + (Number(m.weightHH) || 0), 0);
     const useWeights = totalWeight > 0;
 
-    let sumWeightedPct = 0;
+    let sumReal = 0;
+    let sumProg = 0;
     let evHH = 0;
     valid.forEach(m => {
         const total = Number(m.total) || 0;
-        const executed = Math.max(0, Number(m.executed) || 0);
-        const pct = Math.min(100, (executed / total) * 100);
+        const execReal = m.dailyReal ? sumMapValues(m.dailyReal) : (Number(m.executed) || 0);
+        const execProg = m.dailyProg ? sumMapValues(m.dailyProg) : 0;
+        const rPct = Math.min(100, (execReal / total) * 100);
+        const pPct = Math.min(100, (execProg / total) * 100);
         const w = useWeights ? (Number(m.weightHH) || 0) : 1;
-        sumWeightedPct += pct * w;
-        if (useWeights) evHH += (pct / 100) * w;
+        sumReal += rPct * w;
+        sumProg += pPct * w;
+        if (useWeights) evHH += (rPct / 100) * w;
     });
 
     const denom = useWeights ? totalWeight : valid.length;
-    const progress = denom > 0 ? Math.min(100, Number((sumWeightedPct / denom).toFixed(1))) : 0;
-    return { hasMetrados: true, progress, evHH: Number(evHH.toFixed(1)), totalWeight: Number(totalWeight.toFixed(1)) };
+    return {
+        hasMetrados: true,
+        progress: denom > 0 ? Math.min(100, Number((sumReal / denom).toFixed(1))) : 0,
+        progPct: denom > 0 ? Math.min(100, Number((sumProg / denom).toFixed(1))) : 0,
+        evHH: Number(evHH.toFixed(1)),
+        totalWeight: Number(totalWeight.toFixed(1))
+    };
 }
 
 function openMetradosModal(taskId) {
     const task = (appState.tasks || []).find(t => t.id === taskId);
     if (!task) return;
     activeMetradosTaskId = taskId;
+    metradosDateList = getMetradosDateRange(task);
     tempMetradosList = Array.isArray(task.metrados)
-        ? task.metrados.map(m => ({ ...m }))
+        ? task.metrados.map(m => ({
+            ...m,
+            dailyProg: { ...(m.dailyProg || {}) },
+            dailyReal: { ...(m.dailyReal || {}) }
+        }))
         : [];
 
-    document.getElementById('metrados-modal-title').textContent = `Control de Metrados — ${task.code}`;
+    document.getElementById('metrados-modal-title').textContent = `Control de Metrados Diario — ${task.code}`;
     document.getElementById('metrados-modal-subtitle').textContent = task.description || '';
     renderMetradosModalRows();
     document.getElementById('metrados-modal').classList.remove('hidden');
@@ -1841,11 +1873,14 @@ function closeMetradosModal() {
 function addMetradoRow() {
     tempMetradosList.push({
         id: 'm-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        code: '',
         name: '',
-        unit: 'und',
+        unit: 'hh',
         total: 0,
         executed: 0,
-        weightHH: 0
+        weightHH: 0,
+        dailyProg: {},
+        dailyReal: {}
     });
     renderMetradosModalRows();
 }
@@ -1857,7 +1892,7 @@ function removeMetradoRow(idx) {
 
 function updateMetradoField(idx, field, value) {
     if (!tempMetradosList[idx]) return;
-    if (field === 'total' || field === 'executed' || field === 'weightHH') {
+    if (field === 'total' || field === 'weightHH') {
         tempMetradosList[idx][field] = Math.max(0, Number(value) || 0);
     } else {
         tempMetradosList[idx][field] = value;
@@ -1865,69 +1900,166 @@ function updateMetradoField(idx, field, value) {
     updateMetradosModalSummary();
 }
 
+function updateMetradoDaily(idx, type, dateStr, value) {
+    const m = tempMetradosList[idx];
+    if (!m) return;
+    const mapKey = type === 'PROG' ? 'dailyProg' : 'dailyReal';
+    if (!m[mapKey]) m[mapKey] = {};
+    const num = Math.max(0, Number(value) || 0);
+    if (num > 0) m[mapKey][dateStr] = num;
+    else delete m[mapKey][dateStr];
+    if (type === 'REAL') m.executed = sumMapValues(m.dailyReal);
+    updateMetradosModalSummary();
+}
+
 function updateMetradosModalSummary() {
     const calc = calculateTaskProgressFromMetrados({ metrados: tempMetradosList, progress: 0 });
-    const progEl = document.getElementById('metrados-modal-progress');
+    const progEl = document.getElementById('metrados-modal-prog-pct');
+    const realEl = document.getElementById('metrados-modal-progress');
     const hhEl = document.getElementById('metrados-modal-hh');
-    if (progEl) progEl.textContent = `${calc.progress.toFixed(1)}%`;
+    if (progEl) progEl.textContent = `${calc.progPct.toFixed(1)}%`;
+    if (realEl) realEl.textContent = `${calc.progress.toFixed(1)}%`;
     if (hhEl) hhEl.textContent = `${calc.evHH} / ${calc.totalWeight} HH`;
 
     tempMetradosList.forEach((m, i) => {
-        const pctEl = document.getElementById(`metrado-pct-${i}`);
-        if (pctEl) {
-            const pct = m.total > 0 ? Math.min(100, (m.executed / m.total) * 100) : 0;
-            pctEl.textContent = `${pct.toFixed(0)}%`;
-        }
+        const totalProg = sumMapValues(m.dailyProg);
+        const totalReal = sumMapValues(m.dailyReal);
+        const tpEl = document.getElementById(`metrado-sum-prog-${i}`);
+        const trEl = document.getElementById(`metrado-sum-real-${i}`);
+        if (tpEl) tpEl.textContent = totalProg.toFixed(2);
+        if (trEl) trEl.textContent = totalReal.toFixed(2);
     });
 }
 
 function renderMetradosModalRows() {
+    const thead = document.getElementById('metrados-modal-thead');
     const tbody = document.getElementById('metrados-modal-tbody');
-    if (!tbody) return;
+    if (!thead || !tbody) return;
+
+    const dayHeaders = metradosDateList.map(d => {
+        const dObj = parseLocalDate(d);
+        return `<th class="p-1.5 text-center border-l border-emerald-700 min-w-[68px]">${getDayLetterEs(dObj)}<br><span class="font-normal">${d.slice(5)}</span></th>`;
+    }).join('');
+
+    thead.innerHTML = `
+        <tr>
+            <th class="p-2 text-left min-w-[200px]">Partida / Descripción</th>
+            <th class="p-2 text-center w-20 border-l border-emerald-700">Unidad</th>
+            <th class="p-2 text-center w-20 border-l border-emerald-700">Meta (LB0)</th>
+            <th class="p-2 text-center w-20 border-l border-emerald-700">Peso HH</th>
+            <th class="p-2 text-center w-20 border-l border-emerald-700 bg-emerald-900">Acum.</th>
+            <th class="p-2 text-center w-14 border-l border-emerald-700">Tipo</th>
+            ${dayHeaders}
+            <th class="p-2 text-center w-10 border-l border-emerald-700"></th>
+        </tr>
+    `;
 
     if (tempMetradosList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">No hay partidas cargadas. Haz clic en <strong>+ Agregar Partida</strong> para calcular el avance por metrados.</td></tr>`;
-    } else {
-        tbody.innerHTML = tempMetradosList.map((m, i) => {
-            const pct = m.total > 0 ? Math.min(100, (m.executed / m.total) * 100) : 0;
-            return `
-                <tr class="hover:bg-slate-50">
-                    <td class="p-1.5">
-                        <input type="text" value="${escapeHtml(m.name)}" placeholder="Ej. Armado de andamios"
-                               oninput="updateMetradoField(${i}, 'name', this.value)"
-                               class="w-full px-2 py-1 border rounded text-xs">
-                    </td>
-                    <td class="p-1.5">
-                        <select onchange="updateMetradoField(${i}, 'unit', this.value)" class="w-full px-1.5 py-1 border rounded text-xs bg-white">
-                            ${['und', 'm', 'm²', 'm³', 'kg', 'ton', 'glb', 'pza'].map(u => `<option value="${u}" ${m.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
-                        </select>
-                    </td>
-                    <td class="p-1.5">
-                        <input type="number" step="any" min="0" value="${m.total}"
-                               oninput="updateMetradoField(${i}, 'total', this.value)"
-                               class="w-full px-2 py-1 border rounded text-xs text-center font-mono">
-                    </td>
-                    <td class="p-1.5">
-                        <input type="number" step="any" min="0" value="${m.executed}"
-                               oninput="updateMetradoField(${i}, 'executed', this.value)"
-                               class="w-full px-2 py-1 border rounded text-xs text-center font-mono font-bold text-blue-700 bg-blue-50/40">
-                    </td>
-                    <td class="p-1.5">
-                        <input type="number" step="any" min="0" value="${m.weightHH}"
-                               oninput="updateMetradoField(${i}, 'weightHH', this.value)"
-                               class="w-full px-2 py-1 border rounded text-xs text-center font-mono">
-                    </td>
-                    <td id="metrado-pct-${i}" class="p-1.5 text-center font-mono font-bold text-slate-700">${pct.toFixed(0)}%</td>
-                    <td class="p-1.5 text-center">
-                        <button type="button" onclick="removeMetradoRow(${i})" class="text-rose-500 hover:text-rose-700 p-1" title="Eliminar partida">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join('');
+        tbody.innerHTML = `<tr><td colspan="${7 + metradosDateList.length}" class="p-6 text-center text-slate-400 italic">No hay partidas cargadas. Haz clic en <strong>+ Agregar Partida</strong>.</td></tr>`;
+        updateMetradosModalSummary();
+        return;
     }
+
+    tbody.innerHTML = tempMetradosList.map((m, i) => {
+        const totalProg = sumMapValues(m.dailyProg);
+        const totalReal = sumMapValues(m.dailyReal);
+
+        const progCells = metradosDateList.map(d => `
+            <td class="p-1 border-l bg-blue-50/30">
+                <input type="number" step="any" min="0" value="${m.dailyProg?.[d] ?? ''}"
+                       placeholder="0"
+                       oninput="updateMetradoDaily(${i}, 'PROG', '${d}', this.value)"
+                       class="w-14 px-1 py-0.5 text-center font-mono text-[11px] border border-blue-200 rounded bg-white text-blue-800">
+            </td>
+        `).join('');
+
+        const realCells = metradosDateList.map(d => `
+            <td class="p-1 border-l bg-red-50/30">
+                <input type="number" step="any" min="0" value="${m.dailyReal?.[d] ?? ''}"
+                       placeholder="0"
+                       oninput="updateMetradoDaily(${i}, 'REAL', '${d}', this.value)"
+                       class="w-14 px-1 py-0.5 text-center font-mono text-[11px] border border-red-200 rounded bg-white font-bold text-red-700">
+            </td>
+        `).join('');
+
+        return `
+            <tr class="border-t-2 border-slate-300">
+                <td class="p-1.5" rowspan="2">
+                    <input type="text" value="${escapeHtml(m.name)}" placeholder="Ej. Montaje de estructuras"
+                           oninput="updateMetradoField(${i}, 'name', this.value)"
+                           class="w-full px-2 py-1 border rounded text-xs font-semibold">
+                </td>
+                <td class="p-1.5 border-l" rowspan="2">
+                    <select onchange="updateMetradoField(${i}, 'unit', this.value)" class="w-full px-1 py-1 border rounded text-xs bg-white">
+                        ${['hh', 'hm', 'und', 'm', 'm²', 'm³', 'kg', 'ton', 'glb'].map(u => `<option value="${u}" ${m.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                    </select>
+                </td>
+                <td class="p-1.5 border-l" rowspan="2">
+                    <input type="number" step="any" min="0" value="${m.total}"
+                           oninput="updateMetradoField(${i}, 'total', this.value)"
+                           class="w-full px-1.5 py-1 border rounded text-xs text-center font-mono font-bold">
+                </td>
+                <td class="p-1.5 border-l" rowspan="2">
+                    <input type="number" step="any" min="0" value="${m.weightHH}"
+                           oninput="updateMetradoField(${i}, 'weightHH', this.value)"
+                           class="w-full px-1.5 py-1 border rounded text-xs text-center font-mono">
+                </td>
+                <td id="metrado-sum-prog-${i}" class="p-1 border-l text-center font-mono text-[11px] font-bold text-blue-700 bg-blue-50">${totalProg.toFixed(2)}</td>
+                <td class="p-1 border-l text-center text-[10px] font-extrabold text-blue-800 bg-blue-100/70">PROG</td>
+                ${progCells}
+                <td class="p-1 border-l text-center" rowspan="2">
+                    <button type="button" onclick="removeMetradoRow(${i})" class="text-rose-500 hover:text-rose-700 p-1" title="Eliminar partida">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </td>
+            </tr>
+            <tr class="border-b border-slate-200">
+                <td id="metrado-sum-real-${i}" class="p-1 border-l text-center font-mono text-[11px] font-bold text-red-700 bg-red-50">${totalReal.toFixed(2)}</td>
+                <td class="p-1 border-l text-center text-[10px] font-extrabold text-red-800 bg-red-100/70">REAL</td>
+                ${realCells}
+            </tr>
+        `;
+    }).join('');
+
     updateMetradosModalSummary();
+}
+
+function saveMetradosModal() {
+    const task = (appState.tasks || []).find(t => t.id === activeMetradosTaskId);
+    if (!task) return;
+
+    task.metrados = tempMetradosList.filter(m => (m.name && m.name.trim() !== '') || (Number(m.total) || 0) > 0);
+    const calc = calculateTaskProgressFromMetrados(task);
+
+    if (calc.hasMetrados) {
+        task.progress = Math.round(calc.progress);
+        // Reconstruir el historial diario real (dailyProgress) desde los metrados diarios
+        const allDates = [...new Set(task.metrados.flatMap(m => Object.keys(m.dailyReal || {})))].sort();
+        if (allDates.length > 0) {
+            task.dailyProgress = {};
+            const valid = task.metrados.filter(m => (Number(m.total) || 0) > 0);
+            const totalWeight = valid.reduce((s, m) => s + (Number(m.weightHH) || 0), 0);
+            const useWeights = totalWeight > 0;
+            const denom = useWeights ? totalWeight : (valid.length || 1);
+
+            allDates.forEach(d => {
+                let sumPct = 0;
+                valid.forEach(m => {
+                    const cumReal = Object.keys(m.dailyReal || {})
+                        .filter(k => k <= d)
+                        .reduce((s, k) => s + (Number(m.dailyReal[k]) || 0), 0);
+                    const pct = Math.min(100, (cumReal / (Number(m.total) || 1)) * 100);
+                    sumPct += pct * (useWeights ? (Number(m.weightHH) || 0) : 1);
+                });
+                task.dailyProgress[d] = Math.min(100, Math.round(sumPct / denom));
+            });
+        }
+    }
+
+    if (typeof saveState === 'function') saveState();
+    closeMetradosModal();
+    if (typeof renderApp === 'function') renderApp();
+    if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') renderSCurveTab();
 }
 
 function saveMetradosModal() {
