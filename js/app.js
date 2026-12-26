@@ -516,16 +516,42 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         }
 
         function switchProjectTab(tab) {
-            currentTab = 'gantt';
+            currentTab = tab === 'histogram' ? 'histogram' : 'gantt';
             const gPanel = document.getElementById('gantt-main-panel');
-            const sPanel = document.getElementById('gantt-support-panel');
+            const hPanel = document.getElementById('histogram-main-panel');
             const gBtn = document.getElementById('tab-gantt');
-            if (gPanel) gPanel.classList.remove('hidden');
-            if (sPanel) sPanel.classList.remove('hidden');
-            if (gBtn) {
-                gBtn.className = 'px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm';
+            const hBtn = document.getElementById('tab-histogram');
+
+            const activeCls = 'px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm';
+            const inactiveCls = 'px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/70';
+
+            if (currentTab === 'histogram') {
+                if (gPanel) gPanel.classList.add('hidden');
+                if (hPanel) hPanel.classList.remove('hidden');
+                if (gBtn) {
+                    gBtn.className = inactiveCls;
+                    gBtn.setAttribute('aria-selected', 'false');
+                }
+                if (hBtn) {
+                    hBtn.className = activeCls;
+                    hBtn.setAttribute('aria-selected', 'true');
+                }
+                if (typeof renderDailyHistogramMatrix === 'function') {
+                    renderDailyHistogramMatrix();
+                }
+            } else {
+                if (hPanel) hPanel.classList.add('hidden');
+                if (gPanel) gPanel.classList.remove('hidden');
+                if (hBtn) {
+                    hBtn.className = inactiveCls;
+                    hBtn.setAttribute('aria-selected', 'false');
+                }
+                if (gBtn) {
+                    gBtn.className = activeCls;
+                    gBtn.setAttribute('aria-selected', 'true');
+                }
+                renderApp();
             }
-            renderApp();
         }
 
         function renderApp() {
@@ -546,6 +572,9 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             renderGantt(filteredTasks);
             renderHistogramSection(filteredTasks);
             renderDailyControl();
+            if (currentTab === 'histogram' && typeof renderDailyHistogramMatrix === 'function') {
+                renderDailyHistogramMatrix();
+            }            
         }
 
         function populateSupervisorFilter() {
