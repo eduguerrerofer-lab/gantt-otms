@@ -1539,6 +1539,23 @@ saveState = function (showToastMsg = false) {
 window.addEventListener('DOMContentLoaded', () => {
     syncRemoteData();
 });
+let expandedHistOtms = new Set();
+
+function toggleHistOtmExpand(taskId) {
+    if (expandedHistOtms.has(taskId)) expandedHistOtms.delete(taskId);
+    else expandedHistOtms.add(taskId);
+    renderDailyHistogramMatrix();
+}
+
+function toggleAllHistOtms(expand) {
+    if (expand) {
+        getFilteredTasks().forEach(t => expandedHistOtms.add(t.id));
+    } else {
+        expandedHistOtms.clear();
+    }
+    renderDailyHistogramMatrix();
+}
+
 function renderDailyHistogramMatrix() {
     const panel = document.getElementById('histogram-main-panel');
     if (!panel) return;
@@ -1577,7 +1594,7 @@ function renderDailyHistogramMatrix() {
         });
     }
 
-    // Construir bloques por OTM -> desglose por cada especialidad con personal > 0
+    // Construir bloques por OTM con sus especialidades activas (> 0)
     const otmGroups = tasks.map(t => {
         const sup = getSupervisorById(t.supervisorId);
         const dayInfos = dailyBreakdown.map(d => ({
@@ -1597,15 +1614,16 @@ function renderDailyHistogramMatrix() {
             return { roleKey, label: RESOURCE_LABELS[roleKey], cells, roleSum, rolePeak };
         }).filter(rr => rr.roleSum > 0);
 
-        const subtotalCells = dayInfos.map(di => ({
+        const summaryCells = dayInfos.map(di => ({
             dateStr: di.dateStr,
             pers: sumPersonnelOnly(di.byRole),
             grua: di.byRole.grua || 0,
-            source: di.source
+            source: di.source,
+            byRole: di.byRole
         }));
-        const peakPers = Math.max(...subtotalCells.map(c => c.pers), 0);
+        const peakPers = Math.max(...summaryCells.map(c => c.pers), 0);
 
-        return { task: t, sup, roleRows, subtotalCells, peakPers };
+        return { task: t, sup, roleRows, summaryCells, peakPers };
     }).filter(g => g.roleRows.length > 0);
 
     const maxPeak = Math.max(totalCapPersonnel, ...dailyBreakdown.map(d => d.totalPersonnel), 1);
@@ -1614,7 +1632,7 @@ function renderDailyHistogramMatrix() {
         <div class="bg-white rounded-xl shadow-md border border-slate-300 p-4 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                 <div>
-                    <h2 class="text-sm font-bold text-slate-800 uppercase">Histograma de Personal por OTM y Especialidad</h2>
+                    <h2 class="text-sm font-bold text-slate-800 uppercase">Histograma de Personal por OTM</h2>
                     <p class="text-xs text-slate-500">Tope de personal directo: <strong>${totalCapPersonnel} personas</strong> (excluye Camión Grúa) • OTMs activas: <strong>${otmGroups.length}</strong></p>
                 </div>
                 ${overloads.length > 0
@@ -1663,119 +1681,102 @@ function renderDailyHistogramMatrix() {
                 </div>
             </div>
 
-            <!-- MATRIZ DIARIA SEPARADA POR OTM Y ESPECIALIDAD -->
+            <!-- MATRIZ DIARIA POR OTM CON DESGLOSE DESPLEGABLE POR ESPECIALIDAD -->
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div class="text-[11px] font-bold uppercase text-slate-600">Matriz Diaria por OTM y Especialidad</div>
-                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-100 border border-blue-400 inline-block"></span> Programado (LB0)</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-100 border border-red-400 inline-block"></span> Real</span>
-                        <span class="text-slate-400 italic">Clic en cualquier celda para editar</span>
+                    <div class="text-[11px] font-bold uppercase text-slate-600">Matriz Diaria por OTM (Desplegable por Especialidad)</div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                        <button type="button" onclick="toggleAllHistOtms(true)" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-300">
+                            <i class="fa-solid fa-angles-down mr-1"></i>Expandir todo
+                        </button>
+                        <button type="button" onclick="toggleAllHistOtms(false)" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-300">
+                            <i class="fa-solid fa-angles-up mr-1"></i>Contraer todo
+                        </button>
+                        <span class="hidden sm:inline text-slate-300">|</span>
+                        <span class="flex items-center gap-1 text-slate-500"><span class="w-2.5 h-2.5 rounded-sm bg-blue-100 border border-blue-400 inline-block"></span> Prog. (LB0)</span>
+                        <span class="flex items-center gap-1 text-slate-500"><span class="w-2.5 h-2.5 rounded-sm bg-red-100 border border-red-400 inline-block"></span> Real</span>
                     </div>
                 </div>
+
                 <div class="overflow-x-auto border rounded-lg">
                     <table class="w-full text-xs border-collapse min-w-max">
                         <thead class="bg-industrial-900 text-white">
                             <tr>
-                                <th class="p-2 text-left sticky left-0 z-10 bg-industrial-900 w-36">OTM / Sup.</th>
-                                <th class="p-2 text-left sticky left-36 z-10 bg-industrial-900 w-36 border-l border-industrial-700">Especialidad</th>
+                                <th class="p-2 text-left sticky left-0 z-10 bg-industrial-900 w-72">OTM / Especialidad</th>
                                 ${dailyBreakdown.map(d => `<th class="p-2 text-center border-l border-industrial-700 w-16 ${d.isNonWork ? 'text-slate-400' : ''}">${d.dayLetter}<br>${d.dateStr.slice(5)}</th>`).join('')}
                                 <th class="p-2 text-center border-l border-industrial-700 bg-industrial-800 w-16">Pico</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
                             ${otmGroups.length === 0
-                                ? `<tr><td colspan="${dailyBreakdown.length + 3}" class="p-6 text-center text-slate-500">No hay OTMs con personal asignado en el rango de fechas actual.</td></tr>`
+                                ? `<tr><td colspan="${dailyBreakdown.length + 2}" class="p-6 text-center text-slate-500">No hay OTMs con personal asignado en el rango de fechas actual.</td></tr>`
                                 : otmGroups.map(g => {
-                                    const rowsHtml = g.roleRows.map((rr, idx) => `
-                                        <tr class="hover:bg-slate-50 ${idx === 0 ? 'border-t-2 border-slate-300' : ''}">
-                                            <td class="p-1.5 px-2 sticky left-0 bg-white border-r font-mono ${idx === 0 ? 'font-bold text-slate-800' : 'text-slate-400'}" title="${escapeHtml(g.task.description)}">
-                                                ${idx === 0 ? `
-                                                    <div class="truncate">${escapeHtml(g.task.code)}</div>
-                                                    <div class="text-[10px] font-sans font-normal text-slate-500 flex items-center gap-1 truncate">
-                                                        <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${g.sup.color}"></span>
-                                                        ${escapeHtml(g.sup.name)}
+                                    const isExpanded = expandedHistOtms.has(g.task.id);
+
+                                    const parentRow = `
+                                        <tr class="hover:bg-orange-50/40 border-t-2 border-slate-200 bg-white">
+                                            <td class="p-2 sticky left-0 bg-white border-r">
+                                                <button type="button" onclick="toggleHistOtmExpand('${g.task.id}')" class="w-full flex items-center gap-2 text-left group">
+                                                    <span class="w-5 h-5 rounded hover:bg-slate-200 flex items-center justify-center shrink-0 text-slate-500">
+                                                        <i class="fa-solid ${isExpanded ? 'fa-chevron-down text-orange-600' : 'fa-chevron-right'} text-[10px]"></i>
+                                                    </span>
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="font-mono font-bold text-slate-800 flex items-center gap-1.5">
+                                                            <span>${escapeHtml(g.task.code)}</span>
+                                                            <span class="text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">${g.roleRows.length} esp.</span>
+                                                        </div>
+                                                        <div class="text-[10px] text-slate-500 truncate flex items-center gap-1" title="${escapeHtml(g.task.description)}">
+                                                            <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${g.sup.color}"></span>
+                                                            <span class="truncate">${escapeHtml(g.sup.name)} • ${escapeHtml(g.task.description)}</span>
+                                                        </div>
                                                     </div>
-                                                ` : `<span class="text-[10px]">↳</span>`}
+                                                </button>
                                             </td>
-                                            <td class="p-1.5 px-2 sticky left-36 bg-white border-r font-medium ${rr.roleKey === 'grua' ? 'text-amber-800' : 'text-slate-700'}">
-                                                ${rr.label}
+                                            ${g.summaryCells.map(c => {
+                                                const modeForModal = c.source === 'PLANNED' ? 'PLANNED' : 'ACTUAL';
+                                                const tooltip = RESOURCE_KEYS.filter(k => c.byRole[k] > 0).map(k => `${RESOURCE_LABELS[k]}: ${c.byRole[k]}`).join(', ');
+                                                const cellCls = c.pers > 0
+                                                    ? (c.source === 'PLANNED' ? 'bg-blue-50 text-blue-800 font-bold' : 'bg-red-50 text-red-700 font-bold')
+                                                    : (c.grua > 0 ? 'bg-amber-50 text-amber-800 font-semibold' : 'text-slate-300');
+                                                return `<td onclick="openDailyMatrixModal('${g.task.id}', '${c.dateStr}', '${modeForModal}')"
+                                                            class="p-2 text-center border-l font-mono cursor-pointer hover:ring-1 hover:ring-inset hover:ring-orange-400 ${cellCls}"
+                                                            title="${escapeHtml(g.task.code)} • ${c.dateStr}${tooltip ? ' | ' + tooltip : ''}">
+                                                            ${c.pers > 0 ? `${c.pers}${c.grua > 0 ? `<span class="text-[9px] text-amber-700 block">+${c.grua}G</span>` : ''}` : (c.grua > 0 ? `<span class="text-[10px]">${c.grua}G</span>` : '0')}
+                                                        </td>`;
+                                            }).join('')}
+                                            <td class="p-2 text-center border-l font-mono font-extrabold bg-slate-50 text-slate-800">${g.peakPers}</td>
+                                        </tr>
+                                    `;
+
+                                    const detailRows = isExpanded ? g.roleRows.map(rr => `
+                                        <tr class="bg-slate-50/80 hover:bg-slate-100/70 text-[11px]">
+                                            <td class="py-1.5 pl-9 pr-2 sticky left-0 bg-slate-50 border-r font-medium ${rr.roleKey === 'grua' ? 'text-amber-800' : 'text-slate-600'}">
+                                                <span class="text-slate-400 mr-1">↳</span>${rr.label}
                                             </td>
                                             ${rr.cells.map(c => {
                                                 const modeForModal = c.source === 'PLANNED' ? 'PLANNED' : 'ACTUAL';
-                                                const cellCls = c.val > 0
-                                                    ? (rr.roleKey === 'grua'
-                                                        ? 'bg-amber-50 text-amber-800 font-bold'
-                                                        : c.source === 'PLANNED'
-                                                            ? 'bg-blue-50 text-blue-800 font-bold'
-                                                            : 'bg-red-50 text-red-700 font-bold')
+                                                const cls = c.val > 0
+                                                    ? (rr.roleKey === 'grua' ? 'text-amber-800 font-bold bg-amber-50/70' : c.source === 'PLANNED' ? 'text-blue-700 font-semibold' : 'text-red-700 font-semibold')
                                                     : 'text-slate-300';
                                                 return `<td onclick="openDailyMatrixModal('${g.task.id}', '${c.dateStr}', '${modeForModal}')"
-                                                            class="p-1.5 text-center border-l font-mono cursor-pointer hover:ring-1 hover:ring-inset hover:ring-orange-400 ${cellCls}"
+                                                            class="py-1.5 px-2 text-center border-l font-mono cursor-pointer hover:ring-1 hover:ring-inset hover:ring-orange-300 ${cls}"
                                                             title="${escapeHtml(g.task.code)} • ${rr.label} • ${c.dateStr}">
                                                             ${c.val > 0 ? c.val : '0'}
                                                         </td>`;
                                             }).join('')}
-                                            <td class="p-1.5 text-center border-l font-mono font-bold bg-slate-50 text-slate-700">${rr.rolePeak}</td>
+                                            <td class="py-1.5 px-2 text-center border-l font-mono text-slate-600 bg-slate-100/80 font-semibold">${rr.rolePeak}</td>
                                         </tr>
-                                    `).join('');
+                                    `).join('') : '';
 
-                                    const subtotalHtml = `
-                                        <tr class="bg-slate-50/90 font-bold text-[11px] border-b border-slate-300">
-                                            <td class="p-1.5 px-2 sticky left-0 bg-slate-50 border-r text-slate-600" colspan="2">
-                                                Subtotal ${escapeHtml(g.task.code)} (Pers.)
-                                            </td>
-                                            ${g.subtotalCells.map(c => `
-                                                <td class="p-1.5 text-center border-l font-mono ${c.pers > 0 ? 'text-slate-800' : 'text-slate-300'}">
-                                                    ${c.pers}${c.grua > 0 ? `<span class="text-[9px] text-amber-700 ml-0.5">+${c.grua}G</span>` : ''}
-                                                </td>
-                                            `).join('')}
-                                            <td class="p-1.5 text-center border-l font-mono text-slate-900 bg-slate-100">${g.peakPers}</td>
-                                        </tr>
-                                    `;
-                                    return rowsHtml + subtotalHtml;
+                                    return parentRow + detailRows;
                                 }).join('')}
                             <tr class="bg-industrial-900 text-white font-extrabold border-t-2 border-orange-500">
-                                <td class="p-2 sticky left-0 bg-industrial-900 border-r border-industrial-700" colspan="2">TOTAL PERSONAL (${totalCapPersonnel})</td>
+                                <td class="p-2 sticky left-0 bg-industrial-900 border-r border-industrial-700">TOTAL PERSONAL (${totalCapPersonnel})</td>
                                 ${dailyBreakdown.map(d => {
                                     const over = d.totalPersonnel > totalCapPersonnel;
                                     return `<td class="p-2 text-center border-l border-industrial-700 font-mono ${over ? 'bg-rose-600 text-white' : 'text-orange-300'}">${d.totalPersonnel}</td>`;
                                 }).join('')}
                                 <td class="p-2 text-center border-l border-industrial-700 font-mono text-white">${Math.max(...dailyBreakdown.map(d => d.totalPersonnel), 0)}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- RESUMEN CONSOLIDADO POR ESPECIALIDAD -->
-            <div>
-                <div class="text-[11px] font-bold uppercase text-slate-600 mb-2">Resumen Total por Especialidad</div>
-                <div class="overflow-x-auto border rounded-lg">
-                    <table class="w-full text-xs border-collapse min-w-max">
-                        <thead class="bg-industrial-900 text-white">
-                            <tr>
-                                <th class="p-2 text-left sticky left-0 bg-industrial-900">Especialidad (Tope)</th>
-                                ${dailyBreakdown.map(d => `<th class="p-2 text-center border-l border-industrial-700">${d.dayLetter}<br>${d.dateStr.slice(5)}</th>`).join('')}
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y">
-                            ${RESOURCE_KEYS.map(k => `
-                                <tr class="hover:bg-slate-50">
-                                    <td class="p-2 font-bold sticky left-0 bg-white border-r">${RESOURCE_LABELS[k]} <span class="text-slate-400 font-normal">(${cap[k]})</span></td>
-                                    ${dailyBreakdown.map(d => {
-                                        const val = d.totals[k];
-                                        const over = val > cap[k];
-                                        return `<td class="p-2 text-center border-l font-mono ${over ? 'bg-rose-100 text-rose-800 font-extrabold' : val > 0 ? 'text-slate-800 font-semibold' : 'text-slate-300'}">${val}</td>`;
-                                    }).join('')}
-                                </tr>
-                            `).join('')}
-                            <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-400">
-                                <td class="p-2 sticky left-0 bg-slate-100 border-r">TOTAL PERSONAL (${totalCapPersonnel})</td>
-                                ${dailyBreakdown.map(d => {
-                                    const over = d.totalPersonnel > totalCapPersonnel;
-                                    return `<td class="p-2 text-center border-l font-mono ${over ? 'bg-rose-600 text-white' : 'text-blue-800'}">${d.totalPersonnel}</td>`;
-                                }).join('')}
                             </tr>
                         </tbody>
                     </table>
