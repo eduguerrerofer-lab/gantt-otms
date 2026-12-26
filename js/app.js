@@ -599,6 +599,7 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                 renderSCurveTab();
             }
         }
+
          
                     if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') {
                 renderSCurveTab();
@@ -2112,11 +2113,24 @@ function buildTaskSCurveSeries(task, dateStrList) {
         totalRealWeight += w;
     });
 
+    const firstDate = dateStrList[0] || '';
     const targetRealPct = Math.min(100, Math.max(0, Number(task.progress) || 0));
-    let cumPlan = 0;
-    let cumReal = 0;
 
+    // Acumular lo programado y real ANTES del inicio del eje X
+    let cumPlan = 0;
+    if (totalPlannedWeight > 0 && firstDate) {
+        plannedDates.filter(d => d < firstDate).forEach(d => {
+            cumPlan += (plannedWeights[d] / totalPlannedWeight) * 100;
+        });
+    }
+
+    let cumReal = 0;
     const hasHistory = task?.dailyProgress && Object.keys(task.dailyProgress).length > 0;
+    if (!hasHistory && totalRealWeight > 0 && firstDate) {
+        realDates.filter(d => d < firstDate).forEach(d => {
+            cumReal += (realWeights[d] / totalRealWeight) * targetRealPct;
+        });
+    }
 
     return dateStrList.map(d => {
         if (plannedWeights[d] && totalPlannedWeight > 0) {
@@ -2126,6 +2140,8 @@ function buildTaskSCurveSeries(task, dateStrList) {
             cumReal = getProgressAtDate(task, d);
         } else if (realWeights[d] && totalRealWeight > 0) {
             cumReal += (realWeights[d] / totalRealWeight) * targetRealPct;
+        } else if (totalRealWeight === 0) {
+            cumReal = targetRealPct;
         }
         return {
             dateStr: d,
@@ -2134,6 +2150,7 @@ function buildTaskSCurveSeries(task, dateStrList) {
         };
     });
 }
+
 
 function renderSCurveTab() {
     const panel = document.getElementById('scurve-main-panel');
@@ -2208,12 +2225,14 @@ function renderSCurveTab() {
     });
 
     scopeTasks.forEach(t => {
-        const m = taskMetrics.find(x => x.task.id === t.id);
-        if (!m) return;
-        totalBAC += m.bac;
-        totalAC += m.ac;
-        totalEV += m.spi.evHH;
-        totalPV += m.spi.pvHH;
+    // Tomar el valor exacto de la Curva S en la fecha de corte
+    const cutPoint = curvePoints.find(p => p.dateStr >= cutDateStr) || curvePoints[curvePoints.length - 1];
+    const scopePvPct = cutPoint ? cutPoint.planPct : 0;
+    const scopeRealPct = cutPoint ? cutPoint.realPct : 0;
+    const scopeSV = scopeRealPct - scopePvPct;
+    const scopeSPI = scopePvPct > 0 ? scopeRealPct / scopePvPct : null;
+    const scopeCPI = totalAC > 0 ? totalEV / totalAC : null;
+
     });
 
     const scopePvPct = totalBAC > 0 ? (totalPV / totalBAC) * 100
