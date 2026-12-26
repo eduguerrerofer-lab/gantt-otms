@@ -516,43 +516,40 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         }
 
         function switchProjectTab(tab) {
-            currentTab = tab === 'histogram' ? 'histogram' : 'gantt';
-            const gPanel = document.getElementById('gantt-main-panel');
-            const hPanel = document.getElementById('histogram-main-panel');
-            const gBtn = document.getElementById('tab-gantt');
-            const hBtn = document.getElementById('tab-histogram');
+    currentTab = (tab === 'histogram' || tab === 'scurve') ? tab : 'gantt';
+    const gPanel = document.getElementById('gantt-main-panel');
+    const hPanel = document.getElementById('histogram-main-panel');
+    const sPanel = document.getElementById('scurve-main-panel');
+    const gBtn = document.getElementById('tab-gantt');
+    const hBtn = document.getElementById('tab-histogram');
+    const sBtn = document.getElementById('tab-scurve');
 
-            const activeCls = 'px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm';
-            const inactiveCls = 'px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/70';
+    const activeCls = 'px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm';
+    const inactiveCls = 'px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/70';
 
-            if (currentTab === 'histogram') {
-                if (gPanel) gPanel.classList.add('hidden');
-                if (hPanel) hPanel.classList.remove('hidden');
-                if (gBtn) {
-                    gBtn.className = inactiveCls;
-                    gBtn.setAttribute('aria-selected', 'false');
-                }
-                if (hBtn) {
-                    hBtn.className = activeCls;
-                    hBtn.setAttribute('aria-selected', 'true');
-                }
-                if (typeof renderDailyHistogramMatrix === 'function') {
-                    renderDailyHistogramMatrix();
-                }
-            } else {
-                if (hPanel) hPanel.classList.add('hidden');
-                if (gPanel) gPanel.classList.remove('hidden');
-                if (hBtn) {
-                    hBtn.className = inactiveCls;
-                    hBtn.setAttribute('aria-selected', 'false');
-                }
-                if (gBtn) {
-                    gBtn.className = activeCls;
-                    gBtn.setAttribute('aria-selected', 'true');
-                }
-                renderApp();
-            }
+    [gPanel, hPanel, sPanel].forEach(p => { if (p) p.classList.add('hidden'); });
+    [gBtn, hBtn, sBtn].forEach(b => {
+        if (b) {
+            b.className = inactiveCls;
+            b.setAttribute('aria-selected', 'false');
         }
+    });
+
+    if (currentTab === 'histogram') {
+        if (hPanel) hPanel.classList.remove('hidden');
+        if (hBtn) { hBtn.className = activeCls; hBtn.setAttribute('aria-selected', 'true'); }
+        if (typeof renderDailyHistogramMatrix === 'function') renderDailyHistogramMatrix();
+    } else if (currentTab === 'scurve') {
+        if (sPanel) sPanel.classList.remove('hidden');
+        if (sBtn) { sBtn.className = activeCls; sBtn.setAttribute('aria-selected', 'true'); }
+        if (typeof renderSCurveTab === 'function') renderSCurveTab();
+    } else {
+        if (gPanel) gPanel.classList.remove('hidden');
+        if (gBtn) { gBtn.className = activeCls; gBtn.setAttribute('aria-selected', 'true'); }
+        renderApp();
+    }
+}
+
 
         function renderApp() {
             const titleInput = document.getElementById('project-title-input');
@@ -576,6 +573,10 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                 renderDailyHistogramMatrix();
             }            
         }
+                    if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') {
+                renderSCurveTab();
+            }
+
 
         function populateSupervisorFilter() {
             const select = document.getElementById('filter-supervisor');
@@ -1763,3 +1764,439 @@ function renderDailyHistogramMatrix() {
         </div>
     `;
 }
+let activeMetradosTaskId = null;
+let tempMetradosList = [];
+
+function calculateTaskProgressFromMetrados(task) {
+    if (!task || !Array.isArray(task.metrados) || task.metrados.length === 0) {
+        return { hasMetrados: false, progress: Number(task?.progress) || 0, evHH: 0, totalWeight: 0 };
+    }
+    const valid = task.metrados.filter(m => (Number(m.total) || 0) > 0);
+    if (valid.length === 0) {
+        return { hasMetrados: false, progress: Number(task.progress) || 0, evHH: 0, totalWeight: 0 };
+    }
+
+    const totalWeight = valid.reduce((s, m) => s + (Number(m.weightHH) || 0), 0);
+    const useWeights = totalWeight > 0;
+
+    let sumWeightedPct = 0;
+    let evHH = 0;
+    valid.forEach(m => {
+        const total = Number(m.total) || 0;
+        const executed = Math.max(0, Number(m.executed) || 0);
+        const pct = Math.min(100, (executed / total) * 100);
+        const w = useWeights ? (Number(m.weightHH) || 0) : 1;
+        sumWeightedPct += pct * w;
+        if (useWeights) evHH += (pct / 100) * w;
+    });
+
+    const denom = useWeights ? totalWeight : valid.length;
+    const progress = denom > 0 ? Math.min(100, Number((sumWeightedPct / denom).toFixed(1))) : 0;
+    return { hasMetrados: true, progress, evHH: Number(evHH.toFixed(1)), totalWeight: Number(totalWeight.toFixed(1)) };
+}
+
+function openMetradosModal(taskId) {
+    const task = (appState.tasks || []).find(t => t.id === taskId);
+    if (!task) return;
+    activeMetradosTaskId = taskId;
+    tempMetradosList = Array.isArray(task.metrados)
+        ? task.metrados.map(m => ({ ...m }))
+        : [];
+
+    document.getElementById('metrados-modal-title').textContent = `Control de Metrados — ${task.code}`;
+    document.getElementById('metrados-modal-subtitle').textContent = task.description || '';
+    renderMetradosModalRows();
+    document.getElementById('metrados-modal').classList.remove('hidden');
+}
+
+function closeMetradosModal() {
+    activeMetradosTaskId = null;
+    tempMetradosList = [];
+    document.getElementById('metrados-modal').classList.add('hidden');
+}
+
+function addMetradoRow() {
+    tempMetradosList.push({
+        id: 'm-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        name: '',
+        unit: 'und',
+        total: 0,
+        executed: 0,
+        weightHH: 0
+    });
+    renderMetradosModalRows();
+}
+
+function removeMetradoRow(idx) {
+    tempMetradosList.splice(idx, 1);
+    renderMetradosModalRows();
+}
+
+function updateMetradoField(idx, field, value) {
+    if (!tempMetradosList[idx]) return;
+    if (field === 'total' || field === 'executed' || field === 'weightHH') {
+        tempMetradosList[idx][field] = Math.max(0, Number(value) || 0);
+    } else {
+        tempMetradosList[idx][field] = value;
+    }
+    updateMetradosModalSummary();
+}
+
+function updateMetradosModalSummary() {
+    const calc = calculateTaskProgressFromMetrados({ metrados: tempMetradosList, progress: 0 });
+    const progEl = document.getElementById('metrados-modal-progress');
+    const hhEl = document.getElementById('metrados-modal-hh');
+    if (progEl) progEl.textContent = `${calc.progress.toFixed(1)}%`;
+    if (hhEl) hhEl.textContent = `${calc.evHH} / ${calc.totalWeight} HH`;
+
+    tempMetradosList.forEach((m, i) => {
+        const pctEl = document.getElementById(`metrado-pct-${i}`);
+        if (pctEl) {
+            const pct = m.total > 0 ? Math.min(100, (m.executed / m.total) * 100) : 0;
+            pctEl.textContent = `${pct.toFixed(0)}%`;
+        }
+    });
+}
+
+function renderMetradosModalRows() {
+    const tbody = document.getElementById('metrados-modal-tbody');
+    if (!tbody) return;
+
+    if (tempMetradosList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 italic">No hay partidas cargadas. Haz clic en <strong>+ Agregar Partida</strong> para calcular el avance por metrados.</td></tr>`;
+    } else {
+        tbody.innerHTML = tempMetradosList.map((m, i) => {
+            const pct = m.total > 0 ? Math.min(100, (m.executed / m.total) * 100) : 0;
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-1.5">
+                        <input type="text" value="${escapeHtml(m.name)}" placeholder="Ej. Armado de andamios"
+                               oninput="updateMetradoField(${i}, 'name', this.value)"
+                               class="w-full px-2 py-1 border rounded text-xs">
+                    </td>
+                    <td class="p-1.5">
+                        <select onchange="updateMetradoField(${i}, 'unit', this.value)" class="w-full px-1.5 py-1 border rounded text-xs bg-white">
+                            ${['und', 'm', 'm²', 'm³', 'kg', 'ton', 'glb', 'pza'].map(u => `<option value="${u}" ${m.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="p-1.5">
+                        <input type="number" step="any" min="0" value="${m.total}"
+                               oninput="updateMetradoField(${i}, 'total', this.value)"
+                               class="w-full px-2 py-1 border rounded text-xs text-center font-mono">
+                    </td>
+                    <td class="p-1.5">
+                        <input type="number" step="any" min="0" value="${m.executed}"
+                               oninput="updateMetradoField(${i}, 'executed', this.value)"
+                               class="w-full px-2 py-1 border rounded text-xs text-center font-mono font-bold text-blue-700 bg-blue-50/40">
+                    </td>
+                    <td class="p-1.5">
+                        <input type="number" step="any" min="0" value="${m.weightHH}"
+                               oninput="updateMetradoField(${i}, 'weightHH', this.value)"
+                               class="w-full px-2 py-1 border rounded text-xs text-center font-mono">
+                    </td>
+                    <td id="metrado-pct-${i}" class="p-1.5 text-center font-mono font-bold text-slate-700">${pct.toFixed(0)}%</td>
+                    <td class="p-1.5 text-center">
+                        <button type="button" onclick="removeMetradoRow(${i})" class="text-rose-500 hover:text-rose-700 p-1" title="Eliminar partida">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+    updateMetradosModalSummary();
+}
+
+function saveMetradosModal() {
+    const task = (appState.tasks || []).find(t => t.id === activeMetradosTaskId);
+    if (!task) return;
+
+    task.metrados = tempMetradosList.filter(m => (m.name && m.name.trim() !== '') || (Number(m.total) || 0) > 0);
+    const calc = calculateTaskProgressFromMetrados(task);
+    if (calc.hasMetrados) {
+        task.progress = Math.round(calc.progress);
+    }
+
+    if (typeof saveState === 'function') saveState();
+    closeMetradosModal();
+    if (typeof renderApp === 'function') renderApp();
+    if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') renderSCurveTab();
+}
+let activeSCurveOtmId = 'ALL';
+
+function setSCurveOtm(taskId) {
+    activeSCurveOtmId = taskId || 'ALL';
+    renderSCurveTab();
+}
+
+function buildTaskSCurveSeries(task, dateStrList) {
+    const plannedDates = getPlannedScheduledDatesForTask(task);
+    const plannedWeights = {};
+    let totalPlannedWeight = 0;
+
+    plannedDates.forEach(d => {
+        const w = sumPersonnelOnly(getPlannedResourcesForDate(task, d)) || 1;
+        plannedWeights[d] = w;
+        totalPlannedWeight += w;
+    });
+
+    const realDates = getEffectiveScheduledDates(task);
+    const realWeights = {};
+    let totalRealWeight = 0;
+
+    realDates.forEach(d => {
+        const w = sumPersonnelOnly(getResourcesForDate(task, d)) || 1;
+        realWeights[d] = w;
+        totalRealWeight += w;
+    });
+
+    const targetRealPct = Math.min(100, Math.max(0, Number(task.progress) || 0));
+    let cumPlan = 0;
+    let cumReal = 0;
+
+    return dateStrList.map(d => {
+        if (plannedWeights[d] && totalPlannedWeight > 0) {
+            cumPlan += (plannedWeights[d] / totalPlannedWeight) * 100;
+        }
+        if (realWeights[d] && totalRealWeight > 0) {
+            cumReal += (realWeights[d] / totalRealWeight) * targetRealPct;
+        }
+        return {
+            dateStr: d,
+            planPct: Math.min(100, Number(cumPlan.toFixed(2))),
+            realPct: Math.min(targetRealPct, Number(cumReal.toFixed(2)))
+        };
+    });
+}
+
+function renderSCurveTab() {
+    const panel = document.getElementById('scurve-main-panel');
+    if (!panel) return;
+
+    const filteredTasks = getFilteredTasks();
+    if (activeSCurveOtmId !== 'ALL' && !filteredTasks.some(t => t.id === activeSCurveOtmId)) {
+        activeSCurveOtmId = 'ALL';
+    }
+
+    const scopeTasks = activeSCurveOtmId === 'ALL'
+        ? filteredTasks
+        : filteredTasks.filter(t => t.id === activeSCurveOtmId);
+
+    const cutDateStr = getActiveFilterDay() || getTodayStr();
+    const startDate = parseLocalDate(appState.timelineStart);
+    const totalDays = (Number(appState.timelineWeeks) || 1) * 7;
+
+    let curveDates = [];
+    if (activeSCurveOtmId !== 'ALL' && scopeTasks.length === 1) {
+        const t = scopeTasks[0];
+        const allD = [...getPlannedScheduledDatesForTask(t), ...getEffectiveScheduledDates(t)].sort();
+        if (allD.length > 0) {
+            curveDates = dateListBetween(parseLocalDate(allD[0]), parseLocalDate(allD[allD.length - 1]));
+        }
+    }
+    if (curveDates.length === 0) {
+        curveDates = dateListBetween(startDate, addDays(startDate, totalDays - 1));
+    }
+
+    const hasAnyBAC = scopeTasks.some(t => getTaskBudgetedHH(t) > 0);
+    const getWeight = t => hasAnyBAC ? (getTaskBudgetedHH(t) || 0) : 1;
+    const totalWeight = scopeTasks.reduce((s, t) => s + getWeight(t), 0) || 1;
+
+    const seriesMap = {};
+    scopeTasks.forEach(t => { seriesMap[t.id] = buildTaskSCurveSeries(t, curveDates); });
+
+    const curvePoints = curveDates.map((d, idx) => {
+        let pSum = 0, rSum = 0;
+        scopeTasks.forEach(t => {
+            const w = getWeight(t);
+            const pt = seriesMap[t.id][idx];
+            pSum += pt.planPct * w;
+            rSum += pt.realPct * w;
+        });
+        return {
+            dateStr: d,
+            planPct: Number((pSum / totalWeight).toFixed(1)),
+            realPct: Number((rSum / totalWeight).toFixed(1))
+        };
+    });
+
+    let totalBAC = 0, totalAC = 0, totalEV = 0, totalPV = 0;
+    let onTrackCount = 0, atRiskCount = 0;
+    const taskMetrics = filteredTasks.map(t => {
+        const spi = getTaskSPI(t, cutDateStr);
+        const cpi = getTaskCPI(t);
+        const bac = getTaskBudgetedHH(t);
+        const ac = getTaskActualHH(t);
+        const svPct = (Number(t.progress) || 0) - spi.planPct;
+        const pDates = getPlannedScheduledDatesForTask(t);
+        const rDates = getEffectiveScheduledDates(t);
+        const startSlip = (pDates.length > 0 && rDates.length > 0)
+            ? diffDays(parseLocalDate(pDates[0]), parseLocalDate(rDates[0]))
+            : 0;
+        const eacDays = (spi.value && spi.value > 0) ? Math.ceil((t.plannedDuration || t.duration || 1) / spi.value) : null;
+
+        if (spi.value !== null && spi.value < 0.95) atRiskCount++;
+        else if (spi.value !== null) onTrackCount++;
+
+        return { task: t, spi, cpi, bac, ac, svPct, pDates, rDates, startSlip, eacDays };
+    });
+
+    scopeTasks.forEach(t => {
+        const m = taskMetrics.find(x => x.task.id === t.id);
+        if (!m) return;
+        totalBAC += m.bac;
+        totalAC += m.ac;
+        totalEV += m.spi.evHH;
+        totalPV += m.spi.pvHH;
+    });
+
+    const scopePvPct = totalBAC > 0 ? (totalPV / totalBAC) * 100
+        : (scopeTasks.reduce((s, t) => s + getTaskSPI(t, cutDateStr).planPct, 0) / (scopeTasks.length || 1));
+    const scopeRealPct = totalBAC > 0 ? (totalEV / totalBAC) * 100
+        : (scopeTasks.reduce((s, t) => s + (Number(t.progress) || 0), 0) / (scopeTasks.length || 1));
+    const scopeSV = scopeRealPct - scopePvPct;
+    const scopeSPI = scopePvPct > 0 ? scopeRealPct / scopePvPct : null;
+    const scopeCPI = totalAC > 0 ? totalEV / totalAC : null;
+
+    const sem = v => v === null ? 'bg-slate-100 text-slate-600' : v >= 1 ? 'bg-emerald-100 text-emerald-800' : v >= 0.9 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
+    const single = activeSCurveOtmId !== 'ALL' ? taskMetrics.find(m => m.task.id === activeSCurveOtmId) : null;
+
+    const W = 900, H = 290, padL = 48, padR = 24, padT = 22, padB = 46;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const n = curvePoints.length;
+    const xPos = i => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+    const yPos = pct => padT + plotH - (Math.min(100, Math.max(0, pct)) / 100) * plotH;
+
+    const planPath = curvePoints.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(i).toFixed(1)},${yPos(p.planPct).toFixed(1)}`).join(' ');
+    const realPath = curvePoints.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(i).toFixed(1)},${yPos(p.realPct).toFixed(1)}`).join(' ');
+    const cutIdx = curvePoints.findIndex(p => p.dateStr >= cutDateStr);
+    const labelStep = Math.max(1, Math.ceil(n / 10));
+
+    panel.innerHTML = `
+        <div class="bg-white rounded-xl shadow-md border border-slate-300 p-4 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-800 uppercase">Curva S (% de Avance) y KPIs de Tiempo</h2>
+                    <p class="text-xs text-slate-500">
+                        Corte al: <strong>${cutDateStr}</strong> • Ponderación: <strong>${hasAnyBAC ? 'Por HH (BAC)' : 'Equitativa'}</strong>
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
+                    <i class="fa-solid fa-magnifying-glass-chart text-blue-700 text-xs"></i>
+                    <label for="scurve-otm-select" class="text-xs font-bold text-blue-900">Ver:</label>
+                    <select id="scurve-otm-select" onchange="setSCurveOtm(this.value)" class="text-xs font-bold text-slate-800 bg-white border border-blue-300 rounded px-2 py-0.5 max-w-[300px]">
+                        <option value="ALL" ${activeSCurveOtmId === 'ALL' ? 'selected' : ''}>Todas las OTMs filtradas (${filteredTasks.length})</option>
+                        ${filteredTasks.map(t => `<option value="${t.id}" ${activeSCurveOtmId === t.id ? 'selected' : ''}>${escapeHtml(t.code)} — ${escapeHtml(t.description.slice(0, 38))}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <div class="border rounded-lg p-3 bg-blue-50/60 border-blue-200">
+                    <div class="text-[10px] font-bold uppercase text-blue-800">% Programado (PV)</div>
+                    <div class="text-xl font-extrabold text-blue-900 mt-0.5">${scopePvPct.toFixed(1)}%</div>
+                </div>
+                <div class="border rounded-lg p-3 bg-red-50/60 border-red-200">
+                    <div class="text-[10px] font-bold uppercase text-red-800">% Real (EV)</div>
+                    <div class="text-xl font-extrabold text-red-700 mt-0.5">${scopeRealPct.toFixed(1)}%</div>
+                </div>
+                <div class="border rounded-lg p-3 bg-slate-50 border-slate-200">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Variación (SV%)</div>
+                    <div class="text-xl font-extrabold mt-0.5 ${scopeSV >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${scopeSV >= 0 ? '+' : ''}${scopeSV.toFixed(1)}%</div>
+                </div>
+                <div class="border rounded-lg p-3 bg-slate-50 border-slate-200">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">SPI (Tiempo)</div>
+                    <div class="text-xl font-extrabold mt-0.5 px-1.5 rounded inline-block ${sem(scopeSPI)}">${scopeSPI === null ? '—' : scopeSPI.toFixed(2)}</div>
+                </div>
+                <div class="border rounded-lg p-3 bg-slate-50 border-slate-200">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">CPI (HH)</div>
+                    <div class="text-xl font-extrabold mt-0.5 px-1.5 rounded inline-block ${sem(scopeCPI)}">${scopeCPI === null ? '—' : scopeCPI.toFixed(2)}</div>
+                </div>
+                ${single ? `
+                <div class="border rounded-lg p-3 bg-amber-50/70 border-amber-200">
+                    <div class="text-[10px] font-bold uppercase text-amber-800">Desv. Inicio / EAC</div>
+                    <div class="text-sm font-extrabold text-amber-900 mt-1">${single.startSlip >= 0 ? '+' : ''}${single.startSlip} d. • ${single.eacDays ? single.eacDays + 'd est.' : '—'}</div>
+                </div>` : `
+                <div class="border rounded-lg p-3 bg-amber-50/70 border-amber-200">
+                    <div class="text-[10px] font-bold uppercase text-amber-800">OTMs en Riesgo</div>
+                    <div class="text-xl font-extrabold text-rose-700 mt-0.5">${atRiskCount} <span class="text-xs font-semibold text-slate-500">/ ${filteredTasks.length}</span></div>
+                </div>`}
+            </div>
+
+            <div class="border rounded-xl p-3 bg-slate-50/50">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+                    <span class="font-bold text-slate-700">Curva S Acumulada (% de Avance)</span>
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-blue-600 inline-block rounded"></span> Programado (LB0)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-red-600 inline-block rounded"></span> Avance Real</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed border-orange-500 inline-block"></span> Corte (${cutDateStr})</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[680px] h-auto">
+                        ${[0, 25, 50, 75, 100].map(pct => `
+                            <line x1="${padL}" y1="${yPos(pct)}" x2="${W - padR}" y2="${yPos(pct)}" stroke="#e2e8f0" stroke-width="1"/>
+                            <text x="${padL - 8}" y="${yPos(pct) + 4}" text-anchor="end" font-size="10" fill="#64748b">${pct}%</text>
+                        `).join('')}
+                        ${cutIdx >= 0 ? `
+                            <line x1="${xPos(cutIdx)}" y1="${padT}" x2="${xPos(cutIdx)}" y2="${H - padB}" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        ` : ''}
+                        <path d="${planPath}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="${realPath}" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        ${curvePoints.map((p, i) => `
+                            <circle cx="${xPos(i)}" cy="${yPos(p.planPct)}" r="3" fill="#2563eb"><title>${p.dateStr} | Prog: ${p.planPct}%</title></circle>
+                            <circle cx="${xPos(i)}" cy="${yPos(p.realPct)}" r="3" fill="#dc2626"><title>${p.dateStr} | Real: ${p.realPct}%</title></circle>
+                            ${(i % labelStep === 0 || i === n - 1) ? `<text x="${xPos(i)}" y="${H - padB + 18}" text-anchor="middle" font-size="10" fill="#475569">${p.dateStr.slice(5)}</text>` : ''}
+                        `).join('')}
+                    </svg>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-[11px] font-bold uppercase text-slate-600 mb-2">Resumen de Desviaciones de Tiempo por OTM</div>
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="w-full text-xs border-collapse min-w-max">
+                        <thead class="bg-industrial-900 text-white">
+                            <tr>
+                                <th class="p-2 text-left">OTM</th>
+                                <th class="p-2 text-left">Descripción</th>
+                                <th class="p-2 text-center">Prog %</th>
+                                <th class="p-2 text-center">Real %</th>
+                                <th class="p-2 text-center">SV %</th>
+                                <th class="p-2 text-center">SPI</th>
+                                <th class="p-2 text-center">Desv. Inicio</th>
+                                <th class="p-2 text-center">Dur. LB0 / Real</th>
+                                <th class="p-2 text-center">EAC (días)</th>
+                                <th class="p-2 text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${taskMetrics.sort((a, b) => (a.spi.value ?? 99) - (b.spi.value ?? 99)).map(m => `
+                                <tr class="hover:bg-slate-50 ${activeSCurveOtmId === m.task.id ? 'bg-blue-50/70' : ''}">
+                                    <td class="p-2 font-mono font-bold">${escapeHtml(m.task.code)}</td>
+                                    <td class="p-2 max-w-[260px] truncate" title="${escapeHtml(m.task.description)}">${escapeHtml(m.task.description)}</td>
+                                    <td class="p-2 text-center font-mono text-blue-700 font-semibold">${m.spi.planPct}%</td>
+                                    <td class="p-2 text-center font-mono text-red-600 font-bold">${m.task.progress}%</td>
+                                    <td class="p-2 text-center font-mono font-bold ${m.svPct >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${m.svPct >= 0 ? '+' : ''}${m.svPct.toFixed(0)}%</td>
+                                    <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded font-bold ${sem(m.spi.value)}">${m.spi.text}</span></td>
+                                    <td class="p-2 text-center font-mono">${m.startSlip === 0 ? '0 d' : `${m.startSlip > 0 ? '+' : ''}${m.startSlip} d`}</td>
+                                    <td class="p-2 text-center font-mono">${m.pDates.length} / ${m.rDates.length} d</td>
+                                    <td class="p-2 text-center font-mono">${m.eacDays ? m.eacDays + ' d' : '—'}</td>
+                                    <td class="p-2 text-center flex items-center justify-center gap-1">
+                                        <button type="button" onclick="openMetradosModal('${m.task.id}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold" title="Cargar metrados">
+                                            <i class="fa-solid fa-ruler-combined"></i>
+                                        </button>
+                                        <button type="button" onclick="setSCurveOtm('${m.task.id}')" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold">
+                                            Ver curva
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
