@@ -1,5 +1,6 @@
 (function(){try{localStorage.setItem('gantt_pro_otms_miscelaneos_v1',JSON.stringify({"projectTitle":"PROYECTO MISCELÁNEOS PLANTA CONCENTRADORA - MANTENIMIENTO","timelineStart":"2026-12-21","timelineWeeks":1,"dayWidth":108,"hoursPerDay":9.5,"nonWorkingDays":{"saturday":true,"sunday":true,"holidays":[{"date":"2026-12-08","label":"FERIADO"},{"date":"2026-12-09","label":"FERIADO"},{"date":"2026-12-25","label":"NAVIDAD"},{"date":"2027-01-01","label":"AÑO NUEVO"}]},"supervisors":[{"id":"sup-1796794556077","name":"Bryan Valdivia","color":"#0284c7"},{"id":"sup-1796794564799","name":"Nuria Arias","color":"#ea580c"},{"id":"sup-1796794569379","name":"Jhony Coila","color":"#7c3aed"},{"id":"sup-1796794579940","name":"Robin Pinto","color":"#0d9488"},{"id":"sup-1796794585925","name":"Edy Sucasaca","color":"#d97706"},{"id":"sup-1796922546386","name":"Juan S.","color":"#059669"},{"id":"sup-1797020274988","name":"Alvaro Lima","color":"#4f46e5"}],"resourceCapacity":{"mec":16,"sol":3,"vig":1,"and":13,"ele":10,"civ":7,"grua":1},"tasks":[{"id":"otm-101","code":"OTM-0112","description":"TENDIDO DE CABLE ELÉCTRICO REDUNDANTE PARA VARIADORES DE FAJA CV008 C1","area":"FAJA CV008 C1","supervisorId":"sup-1796794556077","startDate":"2026-12-07","duration":6,"progress":100,"status":"Completado","budgetedHH":2031,"actualHH":2710,"resources":{"mec":2,"sol":2,"vig":1,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-07":{"mec":8,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0},"2026-12-08":{"mec":8,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0},"2026-12-09":{"mec":8,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0},"2026-12-10":{"mec":8,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0},"2026-12-14":{"mec":8,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0},"2026-12-15":{"mec":8,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0}},"notes":"Coordinar bloqueo LOTO previo al ingreso.","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-07","plannedDuration":6,"plannedDailyResources":{"2026-12-07":{"mec":8,"sol":0,"vig":0,"and":1,"ele":10,"civ":6,"grua":0},"2026-12-08":{"mec":8,"sol":0,"vig":0,"and":1,"ele":10,"civ":6,"grua":0},"2026-12-09":{"mec":8,"sol":0,"vig":0,"and":1,"ele":10,"civ":6,"grua":0},"2026-12-10":{"mec":8,"sol":0,"vig":0,"and":1,"ele":10,"civ":6,"grua":0},"2026-12-23":{"mec":0,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true,"safetySupervisor":"-"},{"id":"otm-102","code":"OTM-0075","description":"MANTTO GEOMEMBRANA(CONTENCIÓN) GRIFO C1","area":"Grifo C1 EXTRUSORA","supervisorId":"sup-1796794564799","startDate":"2026-12-03","duration":7,"progress":100,"status":"Completado","budgetedHH":204,"actualHH":249,"resources":{"mec":1,"sol":2,"vig":1,"and":2,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-14":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-15":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-16":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-17":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-18":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-03":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":2,"grua":0},"2026-12-07":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"Inspección previa de andamios.","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-14","plannedDuration":3,"plannedDailyResources":{"2026-12-14":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-15":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-16":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-17":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-18":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-03":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":2,"grua":0},"2026-12-07":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-22":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-23":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true},{"id":"otm-103","code":"IMPREV 1118","description":"LUMINARIA IMPACTA CON GÁLIBO","area":"LUMINARIA IMPACTA CON GÁLIBO","supervisorId":"sup-1797020274988","startDate":"2026-12-04","duration":6,"progress":50,"status":"En Ejecución","budgetedHH":0,"actualHH":0,"resources":{"mec":0,"sol":0,"vig":0,"and":1,"ele":2,"civ":0,"grua":0},"dailyResources":{"2026-12-20":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-04":{"mec":5,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-07":{"mec":5,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-14":{"mec":5,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-15":{"mec":5,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-16":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"Pruebas de aislamiento conformes.","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-14","plannedDuration":3,"plannedDailyResources":{"2026-12-14":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-15":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-16":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-04":{"mec":5,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-07":{"mec":5,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-20":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true},{"id":"otm-1796794642636","code":"OTM-0115","supervisorId":"sup-1797020274988","description":"FABRICACION ESTACIÓN DE BOMBEO C1 A ENLOZADA","area":"Canal C6x8 C1 A ENLOZADA","startDate":"2026-12-21","duration":4,"progress":0,"status":"Programado","budgetedHH":4469,"actualHH":0,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-07","plannedDuration":3,"plannedDailyResources":{"2026-12-22":{"mec":4,"sol":0,"vig":0,"and":4,"ele":0,"civ":0,"grua":0},"2026-12-23":{"mec":4,"sol":0,"vig":0,"and":4,"ele":0,"civ":0,"grua":1},"2026-12-24":{"mec":3,"sol":1,"vig":0,"and":4,"ele":0,"civ":0,"grua":1},"2026-12-21":{"mec":5,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-28":{"mec":3,"sol":1,"vig":0,"and":3,"ele":0,"civ":0,"grua":0},"2026-12-29":{"mec":3,"sol":3,"vig":0,"and":3,"ele":0,"civ":0,"grua":0},"2026-12-30":{"mec":3,"sol":3,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-31":{"mec":3,"sol":3,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":true,"dailyResourcesTouched":true,"safetySupervisor":""},{"id":"otm-1796794717196","code":"OTM-0067","supervisorId":"sup-1796794579940","description":"LEVANTAMIENTO DE PUNCH LIST NUEVA ENSAMBLADORA DE CATODOS","area":"ENSAMBLADORA - COBERTURA LATERAL","startDate":"2026-12-04","duration":8,"progress":75,"status":"En Ejecución","budgetedHH":501,"actualHH":477.5,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-04":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-14":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-15":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-16":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-17":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-10":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-11":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-18":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-14","plannedDuration":8,"plannedDailyResources":{"2026-12-14":{"mec":3,"sol":3,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-15":{"mec":3,"sol":3,"vig":1,"and":5,"ele":0,"civ":0,"grua":1},"2026-12-16":{"mec":3,"sol":3,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-17":{"mec":3,"sol":3,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-18":{"mec":3,"sol":3,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-21":{"mec":3,"sol":3,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-22":{"mec":5,"sol":3,"vig":0,"and":4,"ele":0,"civ":0,"grua":0},"2026-12-23":{"mec":3,"sol":1,"vig":0,"and":4,"ele":0,"civ":0,"grua":0},"2026-12-04":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-10":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-11":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-24":{"mec":2,"sol":1,"vig":0,"and":3,"ele":0,"civ":2,"grua":0},"2026-12-28":{"mec":3,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0},"2026-12-29":{"mec":3,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true,"safetySupervisor":""},{"id":"otm-1796794749875","code":"OTM-0114","supervisorId":"sup-1796794585925","description":"RV_ Reforzamiento DV11_25","area":"DV11_25","startDate":"2026-11-26","duration":9,"progress":50,"status":"Completado","budgetedHH":4636,"actualHH":2772,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-11-26":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-27":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-28":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-29":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-30":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-12-01":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-12-03":{"mec":3,"sol":0,"vig":0,"and":4,"ele":0,"civ":0,"grua":0},"2026-12-04":{"mec":0,"sol":0,"vig":0,"and":9,"ele":0,"civ":0,"grua":0},"2026-12-11":{"mec":0,"sol":0,"vig":0,"and":5,"ele":0,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-04","plannedDuration":3,"plannedDailyResources":{"2026-11-26":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-27":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-28":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-29":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-30":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-12-01":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-12-03":{"mec":3,"sol":0,"vig":0,"and":4,"ele":0,"civ":0,"grua":0},"2026-12-04":{"mec":0,"sol":0,"vig":0,"and":9,"ele":0,"civ":0,"grua":0},"2026-12-11":{"mec":0,"sol":0,"vig":0,"and":4,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true},{"id":"otm-1796794796011","code":"OTM-0092","supervisorId":"sup-1796794585925","description":"TIE IN 2-9","area":"DESMOVILIZACION ANDAMIOS","startDate":"2026-12-02","duration":4,"progress":90,"status":"En Ejecución","budgetedHH":750,"actualHH":498,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-14":{"mec":0,"sol":0,"vig":1,"and":5,"ele":0,"civ":0,"grua":1},"2026-12-15":{"mec":0,"sol":0,"vig":0,"and":5,"ele":0,"civ":0,"grua":0},"2026-12-02":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-03":{"mec":4,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-14","plannedDuration":2,"plannedDailyResources":{"2026-12-14":{"mec":0,"sol":0,"vig":1,"and":5,"ele":0,"civ":0,"grua":1},"2026-12-15":{"mec":0,"sol":0,"vig":0,"and":5,"ele":0,"civ":0,"grua":0},"2026-12-02":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-03":{"mec":4,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true},{"id":"otm-1796794952090","code":"OTM-0056","supervisorId":"sup-1796794564799","description":"REUBICACIÓN DE BANDEJAS ELÉCTRICAS Y EQUIPOS UNIDAD DE HIDRÁULICA","area":"TRACTO GRÚA","startDate":"2026-12-10","duration":1,"progress":65,"status":"En Ejecución","budgetedHH":820,"actualHH":1111.5,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-10":{"mec":0,"sol":0,"vig":1,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-10","plannedDuration":1,"plannedDailyResources":{"2026-12-10":{"mec":0,"sol":0,"vig":1,"and":0,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":false},{"id":"otm-1796822682123","code":"IMPREV 1119","supervisorId":"sup-1796794579940","description":"Reparación de fuga - Complejo deportivo (AIT12481612)","area":"SDP-10122","startDate":"2026-12-11","duration":1,"progress":100,"status":"Completado","budgetedHH":0,"actualHH":0,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-11":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-11","plannedDuration":1,"plannedDailyResources":{"2026-12-11":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":false},{"id":"otm-1796823282199","code":"OTM-0116","supervisorId":"sup-1796794569379","description":"EVALUACIÓN & REPARACIÓN DE TECHO DE TRUCKSHOP (MINA)","area":"OBSERV. TALLER CAMIONES TRUCKSHOP","startDate":"2026-12-07","duration":1,"progress":90,"status":"En Ejecución","budgetedHH":3038,"actualHH":3961.5,"resources":{"mec":1,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-07":{"mec":8,"sol":0,"vig":0,"and":5,"ele":0,"civ":1,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-17","plannedDuration":2,"plannedDailyResources":{"2026-12-17":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-18":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-07":{"mec":5,"sol":0,"vig":0,"and":8,"ele":0,"civ":1,"grua":0},"2026-12-23":{"mec":0,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0},"2026-12-24":{"mec":0,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0},"2026-12-28":{"mec":3,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true,"safetySupervisor":""},{"id":"otm-1796863444772","code":"OTM-0120","supervisorId":"sup-1796794564799","description":"FAJA CV027 PARADA MAYOR","area":"PARADA MAYOR","startDate":"2026-11-26","duration":6,"progress":100,"status":"Completado","budgetedHH":2262,"actualHH":1961.5,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-11-26":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-27":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-28":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-29":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-30":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-12-01":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-11-30","plannedDuration":1,"plannedDailyResources":{"2026-11-30":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-26":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-27":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-28":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-11-29":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0},"2026-12-01":{"mec":18,"sol":4,"vig":0,"and":10,"ele":0,"civ":4,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true},{"id":"otm-1796917975917","code":"OTM-0058","supervisorId":"sup-1796922546386","description":"INSTALAR CHANCADORA DE QUIJADAS EN SECTOR 2 DEL LAB QUIMICO HIDRO","area":"BASES MET OTT TALLER HUNTER","startDate":"2026-12-17","duration":1,"progress":100,"status":"Completado","budgetedHH":13,"actualHH":0,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-17":{"mec":1,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-18","plannedDuration":1,"plannedDailyResources":{"2026-12-18":{"mec":1,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":false},{"id":"otm-1796918002527","code":"OTM-0059","supervisorId":"sup-1796922546386","description":"AIT12366588: FAB&INST BASE METÁLICA CHANCADORA MID BOYD_SECTOR 03_LAB QUIMICO HIDRO","area":"BASES CHANCADORAS TALLER HUNTER","startDate":"2026-12-17","duration":1,"progress":100,"status":"Completado","budgetedHH":13,"actualHH":0,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-17":{"mec":1,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-18","plannedDuration":1,"plannedDailyResources":{"2026-12-18":{"mec":1,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":false},{"id":"otm-1796918051999","code":"OTM-0064","supervisorId":"sup-1797020274988","description":"ACONDICIONAMIENTO DE SALA ELECTRICA PARA VARIADORES DE VELOCIDAD FAJA CV009","area":"FAJA CV009 - DUCTOS IO","startDate":"2026-12-14","duration":5,"progress":95,"status":"En Ejecución","budgetedHH":505,"actualHH":1946,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-14":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0},"2026-12-15":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0},"2026-12-16":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0},"2026-12-17":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0},"2026-12-18":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-14","plannedDuration":2,"plannedDailyResources":{"2026-12-14":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0},"2026-12-15":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0},"2026-12-16":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0},"2026-12-17":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0},"2026-12-18":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":3,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true},{"id":"otm-1796918085070","code":"OTM-0068","supervisorId":"sup-1796794564799","description":"MONTAJE DE LINEAS DIESEL, CONEXIONADO DE GRUPO ELECTROGENO","area":"Sacos de Arena / YUGO","startDate":"2026-12-04","duration":3,"progress":50,"status":"En Ejecución","budgetedHH":1197.2,"actualHH":1314,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-04":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-17":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-18":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-17","plannedDuration":2,"plannedDailyResources":{"2026-12-17":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-18":{"mec":10,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-22":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-04":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-23":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0},"2026-12-21":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":3,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true,"safetySupervisor":"-"},{"id":"otm-1796918113214","code":"OTM-0099","supervisorId":"sup-1796794556077","description":"AIT12435224: MANTTO 24 PUERTAS ENRROLLABLES ALMACENES 1/2/3 GSC","area":"Puertas Enrrollables / JHONY COILA","startDate":"2026-12-16","duration":3,"progress":20,"status":"En Ejecución","budgetedHH":4375,"actualHH":91,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-16":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0},"2026-12-17":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0},"2026-12-18":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-16","plannedDuration":3,"plannedDailyResources":{"2026-12-16":{"mec":3,"sol":0,"vig":0,"and":0,"ele":5,"civ":4,"grua":0},"2026-12-17":{"mec":3,"sol":0,"vig":0,"and":0,"ele":5,"civ":4,"grua":0},"2026-12-18":{"mec":3,"sol":0,"vig":0,"and":0,"ele":5,"civ":4,"grua":0},"2026-12-22":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":4,"grua":0},"2026-12-21":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":0,"grua":0},"2026-12-23":{"mec":3,"sol":0,"vig":0,"and":0,"ele":6,"civ":4,"grua":0},"2026-12-24":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":4,"grua":0},"2026-12-28":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":4,"grua":0},"2026-12-29":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":4,"grua":0},"2026-12-30":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":4,"grua":0},"2026-12-31":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":4,"grua":0},"2027-01-04":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":4,"grua":0},"2027-01-05":{"mec":3,"sol":0,"vig":0,"and":0,"ele":10,"civ":4,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true,"safetySupervisor":""},{"id":"otm-1796918149048","code":"OTM-0108","supervisorId":"sup-1796794556077","description":"HABILITACIÓN DE ENERGÍA 480 VAC PARA NUEVOS HVAC DE OFICINAS GPIC","area":"HVAC","startDate":"2026-12-28","duration":1,"progress":90,"status":"En Ejecución","budgetedHH":195,"actualHH":366,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"notes":"Dato atípico mec: 99 limpiado en 2026-12-28. Verificar dotación real.","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-20","plannedDuration":1,"plannedDailyResources":{"2026-12-20":{"mec":0,"sol":0,"vig":0,"and":0,"ele":3,"civ":2,"grua":0}},"actualExecutionDays":[],"actualCleared":true,"dailyResourcesTouched":true},{"id":"otm-1796918182303","code":"OTM-0121","supervisorId":"sup-1796794569379","description":"RETIRO ANTENA EN DESUSO - TECHO ALBERGUE N°01 (MATARANI)","area":"MATARANI","startDate":"2026-12-11","duration":2,"progress":100,"status":"Completado","budgetedHH":88.5,"actualHH":94,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-11":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-12":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-11","plannedDuration":2,"plannedDailyResources":{"2026-12-11":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-12":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":false},{"id":"otm-1796934158008","code":"OTM-0117","supervisorId":"sup-1796794556077","description":"MONTAJE&HABILITACIÓN THERMA ELÉCTRICA-VESTUARIO TALLER TRC C1","area":"THERMAS ELECTRICAS","startDate":"2026-12-12","duration":1,"progress":100,"status":"Completado","budgetedHH":50,"actualHH":94,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-12":{"mec":3,"sol":0,"vig":0,"and":0,"ele":2,"civ":0,"grua":0}},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-12","plannedDuration":1,"plannedDailyResources":{"2026-12-12":{"mec":3,"sol":0,"vig":0,"and":0,"ele":2,"civ":0,"grua":0}},"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":false},{"id":"otm-1797020672784","code":"OTM-0052","supervisorId":"sup-1796794579940","description":"INSPECCIÓN&REPARACIÓN DE PUERTA ACCESO A LA SUBESTACIÓN SAN JOSÉ","area":"SAN JOSE","startDate":"2026-12-31","duration":1,"progress":75,"status":"En Ejecución","budgetedHH":366,"actualHH":266,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"notes":"","notesLog":[],"dailyActivities":[],"plannedStartDate":"2026-12-15","plannedDuration":1,"plannedDailyResources":{"2026-12-31":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":2,"grua":0}},"actualExecutionDays":[],"actualCleared":true,"dailyResourcesTouched":true},{"id":"otm-1797529933516","code":"OTM-0085","supervisorId":"sup-1796794579940","description":"PLATAFORMAS 2 LÍNEAS","area":"","startDate":"2027-01-04","plannedStartDate":"2027-01-04","duration":1,"plannedDuration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2026-12-30":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-31":{"mec":4,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"notes":"Dato atípico mec: 99 limpiado. Verificar dotación real.","notesLog":[],"dailyActivities":[],"actualExecutionDays":[],"actualCleared":true,"dailyResourcesTouched":true},{"id":"otm-1797535965971","code":"OTM-0016","supervisorId":"sup-1797020274988","description":"TRASLADO DE MATERIALES PROYECTO NEW BOOSTER STATION","area":"CAMION GRUA HM","startDate":"2026-12-18","plannedStartDate":"2026-12-21","duration":1,"plannedDuration":4,"progress":50,"status":"En Ejecución","budgetedHH":1253,"actualHH":701.5,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1},"dailyResources":{"2026-12-18":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1}},"plannedDailyResources":{"2026-12-18":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1},"2026-12-22":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1},"2026-12-23":{"mec":0,"sol":0,"vig":1,"and":0,"ele":0,"civ":0,"grua":1},"2026-12-24":{"mec":0,"sol":0,"vig":1,"and":0,"ele":0,"civ":0,"grua":1}},"notes":"","notesLog":[],"dailyActivities":[],"actualExecutionDays":[],"actualCleared":false,"dailyResourcesTouched":true,"safetySupervisor":"-"},{"id":"otm-1797624478403","code":"OTM-0091","supervisorId":"sup-1796794564799","description":"FABRICACIÓN E INSTALACIÓN DE TUBERÍAS Y ACCESORIOS DE HDPE DE 18\" EN POND 4B","area":"CAMION GRUA","startDate":"2026-12-23","plannedStartDate":"2026-12-21","duration":1,"plannedDuration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1},"dailyResources":{},"plannedDailyResources":{"2026-12-21":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1}},"notes":"","notesLog":[],"dailyActivities":[],"actualExecutionDays":[],"actualCleared":true,"dailyResourcesTouched":true},{"id":"otm-1797863741208","code":"OTM-0122","supervisorId":"sup-1796794564799","description":"CUADRILLA DESCARGA DE TUBERÍAS Y MATERIALES","area":"PTAR Enlozada CAMION GRUA","plannedStartDate":"2026-12-22","plannedDuration":1,"startDate":"2026-12-22","duration":1,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"2 vienteros","resources":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2026-12-22":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":2,"grua":0},"2026-12-23":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":2,"grua":0},"2026-12-24":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":2,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[],"safetySupervisor":""},{"id":"otm-1797884061664","code":"OTM-0027","supervisorId":"sup-1796794556077","description":"SISTEMA CONTRA INCENDIO","area":"CV23 HH","plannedStartDate":"2026-12-22","plannedDuration":1,"startDate":"2026-12-23","duration":1,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":3,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2026-12-22":{"mec":0,"sol":0,"vig":0,"and":3,"ele":2,"civ":0,"grua":0},"2026-12-21":{"mec":0,"sol":0,"vig":0,"and":0,"ele":2,"civ":0,"grua":0},"2026-12-23":{"mec":0,"sol":0,"vig":0,"and":0,"ele":2,"civ":0,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[],"safetySupervisor":"Jefferson Escalante"},{"id":"otm-1797891436038","code":"OTM-0105","supervisorId":"sup-1796794579940","description":"TRABAJOS COMPLEMENTARIOS TIE IN 10 PTAR","area":"","plannedStartDate":"2026-12-02","plannedDuration":2,"startDate":"2026-12-02","duration":1,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-02":{"mec":3,"sol":0,"vig":0,"and":4,"ele":0,"civ":3,"grua":0}},"plannedDailyResources":{"2026-12-02":{"mec":4,"sol":0,"vig":0,"and":3,"ele":0,"civ":3,"grua":0}},"actualCleared":false,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797891576729","code":"OTM-0050","supervisorId":"sup-1796794579940","description":"REUBICACION DE INTERFERENCIAS DE TUBERÍAS CONDUIT DE BOMBAS PW-801 A 806","area":"","plannedStartDate":"2026-12-02","plannedDuration":1,"startDate":"2026-12-02","duration":1,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-02":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":0,"grua":0}},"plannedDailyResources":{"2026-12-02":{"mec":0,"sol":0,"vig":0,"and":0,"ele":5,"civ":0,"grua":0}},"actualCleared":false,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797954284228","code":"OTM-0017","supervisorId":"sup-1796794556077","safetySupervisor":"","description":"DESCARGUÍO, TRASLADO E INSPECCIÓN DE EQUIPOS Y MATERIALES  PAD 4A - SUBCOM","area":"CAMION GRUA","plannedStartDate":"2026-11-16","plannedDuration":1,"startDate":"2026-12-21","duration":1,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797954435016","code":"OTM-0033","supervisorId":"sup-1796922546386","safetySupervisor":"","description":"AIT12358709: TRABAJOS DIVERSOS EN LABORATORIO METALÚRGICO C1","area":"OTT-182","plannedStartDate":"2026-12-30","plannedDuration":2,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2027-01-04":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2027-01-05":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797954572280","code":"OTM-0060","supervisorId":"sup-1796794556077","safetySupervisor":"","description":"CONSTRUCCION DE DOS ESCALERAS METALICAS ESTANDARIZADAS DE COMEDOR A PARQUEO DE MINA","area":"STANDBY","plannedStartDate":"2026-11-23","plannedDuration":2,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797954684879","code":"OTM-0076","supervisorId":"sup-1796794569379","safetySupervisor":"","description":"IMPLEMENTACION DE BY PASS EN CAJONES DE O/F DE CICLONES PRIMARIOS C2","area":"STANDBY","plannedStartDate":"2026-11-23","plannedDuration":1,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797954726055","code":"OTM-0078","supervisorId":"sup-1796794579940","safetySupervisor":"","description":"GRANALLADO Y PINTADO DE ESTRUCTURAS DE LA NAVE DE EW DE LA P.I.","area":"STANDY BY (PROYECCION FEBRERO)","plannedStartDate":"2026-11-23","plannedDuration":3,"startDate":"2026-12-21","duration":1,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797954773566","code":"OTM-0080","supervisorId":"sup-1796794579940","safetySupervisor":"","description":"INSTALACIÓN DE NUEVA LÍNEA DE AIRE DE PLANTA","area":"","plannedStartDate":"2026-12-28","plannedDuration":1,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2026-12-29":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797954942798","code":"OTM-0104","supervisorId":"sup-1796794579940","safetySupervisor":"","description":"CRUCE DE VIA HAUL ROAD PROYECTO REUBICACION MIX BOX 01","area":"STANDBY","plannedStartDate":"2026-11-23","plannedDuration":3,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797955071462","code":"OTM-0109","supervisorId":"sup-1796794579940","safetySupervisor":"","description":"AIT12413785: FABRICACIÓN&MONTAJE TECHO METÁLICO PARA GENERADOR EN MINA","area":"PENDIENTE PLANO FERNANDO","plannedStartDate":"2026-12-28","plannedDuration":3,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2027-01-04":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2027-01-10":{"mec":3,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797955114981","code":"OTM-0110","supervisorId":"sup-1796794579940","safetySupervisor":"","description":"CAMIÓN GRÚA 30 TON PARA DESCARGA MATERIALES","area":"CAMION GRUA","plannedStartDate":"2026-11-23","plannedDuration":3,"startDate":"2026-12-03","duration":2,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{"2026-12-03":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1},"2026-12-07":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1}},"plannedDailyResources":{"2026-12-03":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1},"2026-12-07":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1}},"actualCleared":false,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797955174901","code":"OTM-0113","supervisorId":"sup-1796794564799","safetySupervisor":"","description":"MODIFICACIÓN Y MONTAJE DE PLATAFORMAS METÁLICAS EN CORREDOR DE RELAVES ENLOZADA","area":"ENLOZADA CAMION GRUA","plannedStartDate":"2026-12-28","plannedDuration":3,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2027-01-05":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":1}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797955237573","code":"OTM-0118","supervisorId":"sup-1796794569379","safetySupervisor":"","description":"IMPLEMENTACIÓN RACKS MATERIALES NAVE QUÍMICOS Y ARC (ALMACEN)","area":"PENDIENTE DE PAGO","plannedStartDate":"2026-12-28","plannedDuration":3,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2026-12-31":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797955309067","code":"OTM-0123","supervisorId":"sup-1796794564799","safetySupervisor":"","description":"REPARACIÓN DE GEOMEMBRANAS EN GRIFOS","area":"PENDIENTE CONFIRMACION EXTRUS.","plannedStartDate":"2026-12-28","plannedDuration":3,"startDate":"2026-12-21","duration":3,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2027-01-07":{"mec":2,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1797960748143","code":"OTM-0048","supervisorId":"sup-1796794556077","safetySupervisor":"-","description":"AIT12374665: INSTALACIÓN PANELES SOLARES - GARITA SAN JOSÉ","area":"Pruebas","plannedStartDate":"2026-12-23","plannedDuration":1,"startDate":"2026-12-23","duration":1,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2026-12-23":{"mec":0,"sol":0,"vig":0,"and":0,"ele":2,"civ":0,"grua":0},"2026-12-24":{"mec":0,"sol":0,"vig":0,"and":0,"ele":2,"civ":0,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]},{"id":"otm-1798026778839","code":"OTM-0124","supervisorId":"sup-1796794564799","safetySupervisor":"","description":"CORTE DE TUBERÍAS HDPE (DIAMETROS DESDE 4 a 24pulg) PAD 1X","area":"","plannedStartDate":"2026-12-28","plannedDuration":1,"startDate":"2026-12-21","duration":1,"progress":0,"status":"Programado","budgetedHH":0,"actualHH":0,"notes":"","resources":{"mec":0,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"dailyResources":{},"plannedDailyResources":{"2026-12-28":{"mec":8,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-29":{"mec":8,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-30":{"mec":8,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0},"2026-12-31":{"mec":8,"sol":0,"vig":0,"and":0,"ele":0,"civ":0,"grua":0}},"actualCleared":true,"dailyResourcesTouched":true,"actualExecutionDays":[],"notesLog":[],"dailyActivities":[]}]}));}catch(e){}})();
-
+var CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyV50iBlaZIXgGBcz2D8rgy9M7fqJ-NrYvqqdWVjAk_a-BVJv-8BNTqccyAFylG8NT1/exec';
+var cloudSaveTimer = null;
 const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         const RESOURCE_KEYS = ['mec', 'sol', 'vig', 'and', 'ele', 'civ', 'grua'];
         const RESOURCE_LABELS = { mec: 'Mecánicos', sol: 'Soldadores', vig: 'Riggers', and: 'Andamieros', ele: 'Electricistas', civ: 'Civiles', grua: 'Camión Grúa' };
@@ -176,6 +177,7 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             const colors = { success: 'bg-emerald-700 text-white border-emerald-500', error: 'bg-rose-700 text-white border-rose-500', info: 'bg-industrial-800 text-white border-industrial-600' };
             toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium transition-all ${colors[type] || colors.info}`;
@@ -300,7 +302,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             if (barMode === 'ACTUAL') {
                 return { byRole: actualByRole, totalHeadcount: actualTotal, source: 'ACTUAL' };
             }
-            // BOTH: mostrar real si existe; si no hay real cargado aún, mostrar el programado (LB0)
             if (actualTotal > 0) {
                 return { byRole: actualByRole, totalHeadcount: actualTotal, source: 'ACTUAL' };
             }
@@ -358,7 +359,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         function getSupervisorById(id) { return appState.supervisors.find(s => s.id === id) || { id: 'none', name: 'Sin asignar', color: '#64748b' }; }
         function getActiveFilterDay() { const v = document.getElementById('filter-day')?.value; return (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null; }
 
-        // --- NUEVO: POBLAR Y EVALUAR FILTRO DE SEMANAS SEGÚN INICIO Y HORIZONTE ---
         function populateWeekFilter() {
             const select = document.getElementById('filter-week');
             if (!select) return;
@@ -433,7 +433,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             return filtered;
         }
 
-        // --- CONSOLIDACIÓN AUTOMÁTICA POD -> OTM PADRE ---
         function consolidateOtmFromActivities(task) {
             const acts = task.dailyActivities || [];
             if (acts.length === 0) return;
@@ -516,7 +515,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             showToast('Actividad eliminada', 'info');
         }
 
-        // --- NAVEGACIÓN DE PESTAÑAS ---
         function switchProjectTab(tab) {
             currentTab = 'gantt';
             const gPanel = document.getElementById('gantt-main-panel');
@@ -531,10 +529,14 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         }
 
         function renderApp() {
-            document.getElementById('project-title-input').value = appState.projectTitle;
-            document.getElementById('timeline-start').value = appState.timelineStart;
-            document.getElementById('timeline-weeks').value = String(appState.timelineWeeks);
-            document.getElementById('hours-per-day').value = String(getHoursPerDay());
+            const titleInput = document.getElementById('project-title-input');
+            const startInput = document.getElementById('timeline-start');
+            const weeksInput = document.getElementById('timeline-weeks');
+            const hoursInput = document.getElementById('hours-per-day');
+            if (titleInput) titleInput.value = appState.projectTitle;
+            if (startInput) startInput.value = appState.timelineStart;
+            if (weeksInput) weeksInput.value = String(appState.timelineWeeks);
+            if (hoursInput) hoursInput.value = String(getHoursPerDay());
 
             populateSupervisorFilter();
             populateWeekFilter();
@@ -548,6 +550,7 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
 
         function populateSupervisorFilter() {
             const select = document.getElementById('filter-supervisor');
+            if (!select) return;
             const currentVal = select.value;
             select.innerHTML = `<option value="ALL">Todos los Supervisores</option>`;
             appState.supervisors.forEach(s => {
@@ -561,6 +564,7 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         function updateDayFilterBanner() {
             const banner = document.getElementById('day-filter-banner');
             const clearBtn = document.getElementById('clear-day-btn');
+            if (!banner || !clearBtn) return;
             const filterDay = getActiveFilterDay();
             if (!filterDay) {
                 banner.classList.add('hidden');
@@ -571,41 +575,52 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             let totalPers = 0;
             appState.tasks.forEach(t => { totalPers += getTaskDayResources(t, filterDay).totalHeadcount; });
             const dObj = parseLocalDate(filterDay);
-            document.getElementById('day-banner-label').textContent = `${formatShortDateEs(dObj)} ${dObj.getFullYear()} (${filterDay})`;
-            document.getElementById('day-banner-total-hh').textContent = `${totalPers} pers.`;
+            const labelEl = document.getElementById('day-banner-label');
+            const totalEl = document.getElementById('day-banner-total-hh');
+            if (labelEl) labelEl.textContent = `${formatShortDateEs(dObj)} ${dObj.getFullYear()} (${filterDay})`;
+            if (totalEl) totalEl.textContent = `${totalPers} pers.`;
             banner.classList.remove('hidden');
         }
 
         function toggleDayFromHeader(dateStr) {
             const el = document.getElementById('filter-day');
+            if (!el) return;
             el.value = el.value === dateStr ? '' : dateStr;
             renderApp();
         }
 
         function clearDayFilter() {
-            document.getElementById('filter-day').value = '';
+            const el = document.getElementById('filter-day');
+            if (el) el.value = '';
             renderApp();
         }
 
         function syncDailyDateToGlobal(val) {
-            document.getElementById('filter-day').value = val;
+            const el = document.getElementById('filter-day');
+            if (el) el.value = val;
             renderApp();
         }
 
         function resetFilters() {
-            document.getElementById('filter-search').value = '';
-            document.getElementById('filter-supervisor').value = 'ALL';
-            document.getElementById('filter-status').value = 'ALL';
-            document.getElementById('filter-week').value = 'ALL';
-            document.getElementById('filter-day').value = '';
-            document.getElementById('filter-sort').value = 'DEFAULT';
-            document.getElementById('filter-gantt-bars').value = 'BOTH';
+            const ids = {
+                'filter-search': '',
+                'filter-supervisor': 'ALL',
+                'filter-status': 'ALL',
+                'filter-week': 'ALL',
+                'filter-day': '',
+                'filter-sort': 'DEFAULT',
+                'filter-gantt-bars': 'BOTH'
+            };
+            Object.keys(ids).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = ids[id];
+            });
             renderApp();
         }
 
-        // --- RENDER GANTT CON BARRA AZUL (PROGRAMADO) + BARRA ROJA (REAL) + DESGLOSE POD ---
         function renderGantt(tasks) {
             const root = document.getElementById('gantt-root');
+            if (!root) return;
             const startDate = parseLocalDate(appState.timelineStart);
             const totalWeeks = Number(appState.timelineWeeks) || 1;
             const totalDays = totalWeeks * 7;
@@ -698,11 +713,9 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                 const cpiBadge = getTaskCPI(task);
                 const progVal = Math.min(100, Math.max(0, Number(task.progress) || 0));
 
-                // Segmentos Azul (Programado LB0)
                 const plannedDates = getPlannedScheduledDatesForTask(task);
                 const plannedSegments = buildSegments(plannedDates, startDate, totalDays);
 
-                // Segmentos Rojo (Real)
                 const effDates = getEffectiveScheduledDates(task);
                 const actualSegments = buildSegments(effDates, startDate, totalDays);
 
@@ -730,7 +743,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                             </div>
                         </div>
 
-                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
                         <div class="relative flex shrink-0 border-r-2 border-slate-300 ${rowBg}" style="width: ${timelineWidth}px; height: 58px;">
                             ${daysArray.map(d => {
                                 const cellBg = filterDay === d.dateStr ? 'bg-sky-100/60' : d.isHoliday ? 'bg-amber-100/50 weekend-hatch' : d.isNonWork ? 'weekend-hatch' : '';
@@ -768,7 +780,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                             }).join('') : ''}
                         </div>
 
-                        <!-- Columnas Derechas -->
                         <div class="${rowBg} flex items-stretch shrink-0">
                             <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="${displaySource === 'PLANNED' ? 'Mostrando dotación PROGRAMADA (LB0)' : 'Mostrando dotación REAL'}">
                                 ${RESOURCE_KEYS.map(k => `<span onclick="openDailyMatrixModal('${task.id}', ${filterDay ? `'${filterDay}'` : 'null'}, '${displayModeForModal}')" class="cursor-pointer text-[11px] ${displayRoles[k] > 0 ? (displaySource === 'PLANNED' ? 'font-bold text-blue-700' : 'font-bold text-slate-800') : 'text-slate-300'}">${displayRoles[k]}</span>`).join('')}
@@ -800,7 +811,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                     </div>
                 `;
 
-                // SUB-FILAS DESPLEGABLES: ACTIVIDADES DIARIAS (POD)
                 if (isExpanded) {
                     html += `
                         <div class="bg-slate-50 border-b-2 border-orange-200 px-6 py-3">
@@ -895,13 +905,16 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             return segs;
         }
 
-        // --- CONTROL DIARIO (Con selector opcional Semanal / Mensual) ---
         function renderDailyControl() {
-            const gran = document.getElementById('daily-granularity')?.value || 'day';
-            document.getElementById('daily-date-wrapper').classList.toggle('hidden', gran !== 'day');
-            document.getElementById('daily-period-wrapper').classList.toggle('hidden', gran === 'day');
+            const granEl = document.getElementById('daily-granularity');
+            const gran = granEl?.value || 'day';
+            const dateWrapper = document.getElementById('daily-date-wrapper');
+            const periodWrapper = document.getElementById('daily-period-wrapper');
+            if (dateWrapper) dateWrapper.classList.toggle('hidden', gran !== 'day');
+            if (periodWrapper) periodWrapper.classList.toggle('hidden', gran === 'day');
 
             const exactDateInput = document.getElementById('daily-exact-date');
+            if (!exactDateInput) return;
             const selectedDay = getActiveFilterDay() || exactDateInput.value || getTodayStr();
             exactDateInput.value = selectedDay;
 
@@ -911,13 +924,15 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             if (gran !== 'day') {
                 const ranges = periodDateRanges(gran);
                 const sel = document.getElementById('daily-period-select');
-                const prior = sel.value;
-                sel.innerHTML = ranges.map(r => `<option value="${r.key}">${r.label}</option>`).join('');
-                if (ranges.some(r => r.key === prior)) sel.value = prior;
-                const activeRange = ranges.find(r => r.key === sel.value) || ranges[0];
-                if (activeRange) {
-                    rangeDates = dateListBetween(activeRange.start, activeRange.end);
-                    cutDateStr = formatDateStr(activeRange.end);
+                if (sel) {
+                    const prior = sel.value;
+                    sel.innerHTML = ranges.map(r => `<option value="${r.key}">${r.label}</option>`).join('');
+                    if (ranges.some(r => r.key === prior)) sel.value = prior;
+                    const activeRange = ranges.find(r => r.key === sel.value) || ranges[0];
+                    if (activeRange) {
+                        rangeDates = dateListBetween(activeRange.start, activeRange.end);
+                        cutDateStr = formatDateStr(activeRange.end);
+                    }
                 }
             }
 
@@ -960,70 +975,76 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             const fmtIdx = v => v === null ? '—' : v.toFixed(2);
             const sem = v => v === null ? 'bg-slate-100 text-slate-600' : v >= 1 ? 'bg-emerald-100 text-emerald-800' : v >= 0.9 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
 
-            const kpis = [
-                ['HH Presup. (BAC)', tNum(tBAC), ''],
-                ['HH Ganadas (EV)', tNum(tEV), ''],
-                ['HH Reales (AC)', tNum(tAC), ''],
-                ['% Avance Prog.', tPvPct.toFixed(1) + '%', 'text-blue-700'],
-                ['% Avance Real', tRealPct.toFixed(1) + '%', 'text-red-600'],
-                ['SPI Global', fmtIdx(tSPI), sem(tSPI)],
-                ['CPI Global', fmtIdx(tCPI), sem(tCPI)]
-            ];
-            document.getElementById('daily-kpis').innerHTML = kpis.map(k => `<div class="border rounded-lg p-3 bg-slate-50"><div class="text-[10px] uppercase font-bold text-slate-500">${k[0]}</div><div class="text-xl font-extrabold mt-1 rounded px-1 inline-block ${k[2] || 'text-slate-900'}">${k[1]}</div></div>`).join('');
-
-            const tbody = document.getElementById('daily-table-body');
-            if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="13" class="p-6 text-center text-slate-500">Sin actividad programada o real para la fecha/periodo seleccionado.</td></tr>`;
-            } else {
-                tbody.innerHTML = rows.map(r => `
-                    <tr class="border-b hover:bg-slate-50">
-                        <td class="p-2 font-mono font-bold text-slate-800">${escapeHtml(r.task.code)}</td>
-                        <td class="p-2"><div class="font-medium">${escapeHtml(r.task.description)}</div><div class="text-[10px] text-slate-500">${escapeHtml(r.task.area || '')}</div></td>
-                        <td class="p-2">${escapeHtml(getSupervisorById(r.task.supervisorId).name)}</td>
-                        <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${(STATUS_COLORS[r.task.status] || STATUS_COLORS['Programado']).badge}">${escapeHtml(r.task.status)}</span></td>
-                        <td class="p-2 text-[11px] text-slate-600">${r.actsInRange.length > 0 ? r.actsInRange.map(a => `• ${escapeHtml(a.description || 'Actividad')} (${a.headcount}p / ${a.hh}h)`).join('<br>') : '<span class="italic text-slate-400">Sin desglose POD</span>'}</td>
-                        <td class="p-2 text-center font-mono"><strong>${r.progPers}</strong> / <strong class="text-red-600">${r.realPers}</strong></td>
-                        <td class="p-2 text-right font-mono">${tNum(r.periodBAC)}</td>
-                        <td class="p-2 text-right font-mono">${tNum(r.ac)}</td>
-                        <td class="p-2 text-right font-mono text-blue-700">${r.pvPct.toFixed(1)}%</td>
-                        <td class="p-2 text-right font-mono text-red-600 font-bold">${r.realPct.toFixed(1)}%</td>
-                        <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded font-bold ${sem(r.spi)}">${fmtIdx(r.spi)}</span></td>
-                        <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded font-bold ${sem(r.cpi)}">${fmtIdx(r.cpi)}</span></td>
-                        <td class="p-2 text-right font-mono ${r.periodBAC - r.ac >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${tNum(r.periodBAC - r.ac)}</td>
-                    </tr>
-                `).join('') + `
-                    <tr class="bg-industrial-900 text-white font-bold">
-                        <td class="p-2.5" colspan="6">TOTALES / RESUMEN PONDERADO</td>
-                        <td class="p-2.5 text-right">${tNum(tBAC)}</td>
-                        <td class="p-2.5 text-right">${tNum(tAC)}</td>
-                        <td class="p-2.5 text-right">${tPvPct.toFixed(1)}%</td>
-                        <td class="p-2.5 text-right">${tRealPct.toFixed(1)}%</td>
-                        <td class="p-2.5 text-center">${fmtIdx(tSPI)}</td>
-                        <td class="p-2.5 text-center">${fmtIdx(tCPI)}</td>
-                        <td class="p-2.5 text-right">${tNum(tBAC - tAC)}</td>
-                    </tr>
-                `;
+            const kpisEl = document.getElementById('daily-kpis');
+            if (kpisEl) {
+                const kpis = [
+                    ['HH Presup. (BAC)', tNum(tBAC), ''],
+                    ['HH Ganadas (EV)', tNum(tEV), ''],
+                    ['HH Reales (AC)', tNum(tAC), ''],
+                    ['% Avance Prog.', tPvPct.toFixed(1) + '%', 'text-blue-700'],
+                    ['% Avance Real', tRealPct.toFixed(1) + '%', 'text-red-600'],
+                    ['SPI Global', fmtIdx(tSPI), sem(tSPI)],
+                    ['CPI Global', fmtIdx(tCPI), sem(tCPI)]
+                ];
+                kpisEl.innerHTML = kpis.map(k => `<div class="border rounded-lg p-3 bg-slate-50"><div class="text-[10px] uppercase font-bold text-slate-500">${k[0]}</div><div class="text-xl font-extrabold mt-1 rounded px-1 inline-block ${k[2] || 'text-slate-900'}">${k[1]}</div></div>`).join('');
             }
 
-            // Gráfico SVG SPI / CPI
+            const tbody = document.getElementById('daily-table-body');
+            if (tbody) {
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="13" class="p-6 text-center text-slate-500">Sin actividad programada o real para la fecha/periodo seleccionado.</td></tr>`;
+                } else {
+                    tbody.innerHTML = rows.map(r => `
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="p-2 font-mono font-bold text-slate-800">${escapeHtml(r.task.code)}</td>
+                            <td class="p-2"><div class="font-medium">${escapeHtml(r.task.description)}</div><div class="text-[10px] text-slate-500">${escapeHtml(r.task.area || '')}</div></td>
+                            <td class="p-2">${escapeHtml(getSupervisorById(r.task.supervisorId).name)}</td>
+                            <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${(STATUS_COLORS[r.task.status] || STATUS_COLORS['Programado']).badge}">${escapeHtml(r.task.status)}</span></td>
+                            <td class="p-2 text-[11px] text-slate-600">${r.actsInRange.length > 0 ? r.actsInRange.map(a => `• ${escapeHtml(a.description || 'Actividad')} (${a.headcount}p / ${a.hh}h)`).join('<br>') : '<span class="italic text-slate-400">Sin desglose POD</span>'}</td>
+                            <td class="p-2 text-center font-mono"><strong>${r.progPers}</strong> / <strong class="text-red-600">${r.realPers}</strong></td>
+                            <td class="p-2 text-right font-mono">${tNum(r.periodBAC)}</td>
+                            <td class="p-2 text-right font-mono">${tNum(r.ac)}</td>
+                            <td class="p-2 text-right font-mono text-blue-700">${r.pvPct.toFixed(1)}%</td>
+                            <td class="p-2 text-right font-mono text-red-600 font-bold">${r.realPct.toFixed(1)}%</td>
+                            <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded font-bold ${sem(r.spi)}">${fmtIdx(r.spi)}</span></td>
+                            <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded font-bold ${sem(r.cpi)}">${fmtIdx(r.cpi)}</span></td>
+                            <td class="p-2 text-right font-mono ${r.periodBAC - r.ac >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${tNum(r.periodBAC - r.ac)}</td>
+                        </tr>
+                    `).join('') + `
+                        <tr class="bg-industrial-900 text-white font-bold">
+                            <td class="p-2.5" colspan="6">TOTALES / RESUMEN PONDERADO</td>
+                            <td class="p-2.5 text-right">${tNum(tBAC)}</td>
+                            <td class="p-2.5 text-right">${tNum(tAC)}</td>
+                            <td class="p-2.5 text-right">${tPvPct.toFixed(1)}%</td>
+                            <td class="p-2.5 text-right">${tRealPct.toFixed(1)}%</td>
+                            <td class="p-2.5 text-center">${fmtIdx(tSPI)}</td>
+                            <td class="p-2.5 text-center">${fmtIdx(tCPI)}</td>
+                            <td class="p-2.5 text-right">${tNum(tBAC - tAC)}</td>
+                        </tr>
+                    `;
+                }
+            }
+
             const chart = document.getElementById('daily-chart');
-            const W = Math.max(600, rows.length * 100), H = 200, base = 155, max = 1.5;
-            const bars = rows.map((x, i) => {
-                const xx = 50 + i * 100;
-                const sv = Math.max(0, Math.min(max, x.spi || 0));
-                const cv = Math.max(0, Math.min(max, x.cpi || 0));
-                return `<rect x="${xx}" y="${base - (sv / max) * 125}" width="26" height="${(sv / max) * 125}" fill="#2563eb"><title>${escapeHtml(x.task.code)} SPI: ${fmtIdx(x.spi)}</title></rect>
-                        <rect x="${xx + 30}" y="${base - (cv / max) * 125}" width="26" height="${(cv / max) * 125}" fill="#dc2626"><title>${escapeHtml(x.task.code)} CPI: ${fmtIdx(x.cpi)}</title></rect>
-                        <text x="${xx + 28}" y="174" text-anchor="middle" font-size="10" font-weight="600">${escapeHtml(x.task.code)}</text>`;
-            }).join('');
-            chart.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-                <line x1="35" y1="${base - (1 / max) * 125}" x2="${W - 10}" y2="${base - (1 / max) * 125}" stroke="#64748b" stroke-dasharray="4 4"/>
-                <line x1="35" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#334155"/>
-                <text x="5" y="${base - (1 / max) * 125 + 4}" font-size="10" fill="#475569">1.0</text>
-                ${bars}
-                <rect x="40" y="186" width="10" height="10" fill="#2563eb"/><text x="55" y="195" font-size="10">SPI</text>
-                <rect x="95" y="186" width="10" height="10" fill="#dc2626"/><text x="110" y="195" font-size="10">CPI</text>
-            </svg>`;
+            if (chart) {
+                const W = Math.max(600, rows.length * 100), H = 200, base = 155, max = 1.5;
+                const bars = rows.map((x, i) => {
+                    const xx = 50 + i * 100;
+                    const sv = Math.max(0, Math.min(max, x.spi || 0));
+                    const cv = Math.max(0, Math.min(max, x.cpi || 0));
+                    return `<rect x="${xx}" y="${base - (sv / max) * 125}" width="26" height="${(sv / max) * 125}" fill="#2563eb"><title>${escapeHtml(x.task.code)} SPI: ${fmtIdx(x.spi)}</title></rect>
+                            <rect x="${xx + 30}" y="${base - (cv / max) * 125}" width="26" height="${(cv / max) * 125}" fill="#dc2626"><title>${escapeHtml(x.task.code)} CPI: ${fmtIdx(x.cpi)}</title></rect>
+                            <text x="${xx + 28}" y="174" text-anchor="middle" font-size="10" font-weight="600">${escapeHtml(x.task.code)}</text>`;
+                }).join('');
+                chart.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+                    <line x1="35" y1="${base - (1 / max) * 125}" x2="${W - 10}" y2="${base - (1 / max) * 125}" stroke="#64748b" stroke-dasharray="4 4"/>
+                    <line x1="35" y1="${base}" x2="${W - 10}" y2="${base}" stroke="#334155"/>
+                    <text x="5" y="${base - (1 / max) * 125 + 4}" font-size="10" fill="#475569">1.0</text>
+                    ${bars}
+                    <rect x="40" y="186" width="10" height="10" fill="#2563eb"/><text x="55" y="195" font-size="10">SPI</text>
+                    <rect x="95" y="186" width="10" height="10" fill="#dc2626"/><text x="110" y="195" font-size="10">CPI</text>
+                </svg>`;
+            }
         }
 
         function periodDateRanges(gran) {
@@ -1051,11 +1072,12 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             return list;
         }
 
-        // --- HISTOGRAMA ---
         function toggleHistogramTab() {
             isHistogramOpen = !isHistogramOpen;
-            document.getElementById('histogram-panel').classList.toggle('hidden', !isHistogramOpen);
-            document.getElementById('histogram-chevron').style.transform = isHistogramOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            const panel = document.getElementById('histogram-panel');
+            const chevron = document.getElementById('histogram-chevron');
+            if (panel) panel.classList.toggle('hidden', !isHistogramOpen);
+            if (chevron) chevron.style.transform = isHistogramOpen ? 'rotate(180deg)' : 'rotate(0deg)';
             if (isHistogramOpen) renderHistogramSection(getFilteredTasks());
         }
 
@@ -1065,12 +1087,16 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         }
 
         function renderHistogramSection(tasks) {
+            const capGrid = document.getElementById('capacity-inputs-grid');
+            const chartEl = document.getElementById('histogram-chart-container');
+            if (!capGrid || !chartEl) return;
+
             const startDate = parseLocalDate(appState.timelineStart);
             const totalDays = (Number(appState.timelineWeeks) || 1) * 7;
             const cap = { ...defaultResourceCapacity(), ...(appState.resourceCapacity || {}) };
             const overloads = [], dailyBreakdown = [];
 
-            document.getElementById('capacity-inputs-grid').innerHTML = RESOURCE_KEYS.map(k => `
+            capGrid.innerHTML = RESOURCE_KEYS.map(k => `
                 <div class="${k === 'grua' ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'} p-2 rounded-lg border flex flex-col items-center">
                     <label class="text-[11px] font-bold mb-1">${RESOURCE_LABELS[k]}</label>
                     <input type="number" min="0" value="${cap[k]}" onchange="updateResourceCapacity('${k}', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
@@ -1086,16 +1112,19 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
 
             const badge = document.getElementById('histogram-overload-badge');
             const banner = document.getElementById('staffing-alarm-banner');
-            if (overloads.length > 0) {
-                badge.classList.remove('hidden'); badge.textContent = `Alarma: ${overloads.length} día(s) exceden capacidad`;
-                banner.classList.remove('hidden');
-                document.getElementById('staffing-alarm-details').innerHTML = `<p class="font-bold">ALARMA DE DOTACIÓN EXCEDIDA:</p><ul class="list-disc pl-4">${overloads.map(o => `<li><strong>${o.dateStr}:</strong> ${o.details.join(' • ')}</li>`).join('')}</ul>`;
-            } else {
-                badge.classList.add('hidden'); banner.classList.add('hidden');
+            const detailsEl = document.getElementById('staffing-alarm-details');
+            if (badge && banner) {
+                if (overloads.length > 0) {
+                    badge.classList.remove('hidden'); badge.textContent = `Alarma: ${overloads.length} día(s) exceden capacidad`;
+                    banner.classList.remove('hidden');
+                    if (detailsEl) detailsEl.innerHTML = `<p class="font-bold">ALARMA DE DOTACIÓN EXCEDIDA:</p><ul class="list-disc pl-4">${overloads.map(o => `<li><strong>${o.dateStr}:</strong> ${o.details.join(' • ')}</li>`).join('')}</ul>`;
+                } else {
+                    badge.classList.add('hidden'); banner.classList.add('hidden');
+                }
             }
 
             const maxPeak = Math.max(sumPersonnelOnly(cap), ...dailyBreakdown.map(d => d.totalPersonnel), 1);
-            document.getElementById('histogram-chart-container').innerHTML = `
+            chartEl.innerHTML = `
                 <div class="flex items-end gap-2 h-36 pt-4 pb-1 border-b border-slate-300 px-2">
                     ${dailyBreakdown.map(d => `
                         <div onclick="toggleDayFromHeader('${d.dateStr}')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
@@ -1106,7 +1135,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                 </div>`;
         }
 
-        // --- ACCIONES INLINE / DRAG / MODALES ---
         function updateProjectTitle(v) { appState.projectTitle = v.trim() || appState.projectTitle; saveState(true); }
         function updateTimelineConfig() { appState.timelineStart = document.getElementById('timeline-start').value; appState.timelineWeeks = parseInt(document.getElementById('timeline-weeks').value, 10) || 1; saveState(); renderApp(); }
         function changeDayWidth(d) { appState.dayWidth = Math.min(140, Math.max(40, (Number(appState.dayWidth) || 100) + d)); saveState(); renderApp(); }
@@ -1156,7 +1184,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             saveState(true); renderApp();
         }
 
-        // --- MODAL OTM ---
         function openOtmModal(id = null) {
             const supSel = document.getElementById('otm-supervisor');
             supSel.innerHTML = appState.supervisors.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
@@ -1241,7 +1268,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             saveState(); renderApp(); showToast('Línea Base actualizada', 'success');
         }
 
-        // --- ELIMINAR ---
         function askDeleteTask(id) {
             const t = appState.tasks.find(x => x.id === id); if (!t) return;
             pendingDeleteTaskId = id;
@@ -1254,7 +1280,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         }
         function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
 
-        // --- SUPERVISORES & FERIADOS ---
         function openSupervisorModal() { renderSupervisorList(); document.getElementById('supervisor-modal').classList.remove('hidden'); }
         function closeSupervisorModal() { document.getElementById('supervisor-modal').classList.add('hidden'); }
         function renderSupervisorList() {
@@ -1282,7 +1307,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         function addHoliday(e) { e.preventDefault(); appState.nonWorkingDays.holidays.push({ date: document.getElementById('holiday-date').value, label: document.getElementById('holiday-label').value.trim() || 'Feriado' }); saveState(); renderHolidaysList(); renderApp(); }
         function deleteHoliday(d) { appState.nonWorkingDays.holidays = appState.nonWorkingDays.holidays.filter(h => h.date !== d); saveState(); renderHolidaysList(); renderApp(); }
 
-        // --- MATRIZ DIARIA (CORREGIDA) ---
         function setDailyMatrixMode(mode) {
             activeDailyMatrixMode = mode;
             document.getElementById('dm-btn-actual').className = mode === 'ACTUAL' ? 'px-3 py-1.5 rounded-lg font-bold bg-red-600 text-white' : 'px-3 py-1.5 rounded-lg font-bold bg-white text-red-700 border border-red-300';
@@ -1367,7 +1391,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             saveState(); renderDailyMatrixRows(t); renderApp();
         }
 
-        // --- NOTAS ---
         function openNotesModal(id) {
             const t = appState.tasks.find(x => x.id === id); if (!t) return;
             activeNotesTaskId = id;
@@ -1390,7 +1413,6 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         }
         function deleteTaskNote(id) { const t = appState.tasks.find(x => x.id === activeNotesTaskId); if (!t) return; t.notesLog = t.notesLog.filter(n => n.id !== id); saveState(); renderTaskNotes(); }
 
-        // --- EXPORTAR / IMPORTAR / SELF HTML ---
         function exportCSV() {
             const headers = ['OTM', 'Descripcion', 'Area', 'Supervisor', 'Supervisor_Seguridad', 'Inicio', 'Duracion', 'Avance_%', 'HH_BAC', 'HH_AC', 'CPI', 'SPI', 'Estado', 'Observaciones'];
             const refDateForPV = getActiveFilterDay() || getTodayStr();
@@ -1440,8 +1462,7 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         }
 
         renderApp();
-       const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyV50iBlaZIXgGBcz2D8rgy9M7fqJ-NrYvqqdWVjAk_a-BVJv-8BNTqccyAFylG8NT1/exec';
-let cloudSaveTimer = null;
+
 
 // 1. Descargar datos de la nube al abrir el link
 async function syncRemoteData() {
