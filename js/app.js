@@ -1539,3 +1539,131 @@ saveState = function (showToastMsg = false) {
 window.addEventListener('DOMContentLoaded', () => {
     syncRemoteData();
 });
+function renderDailyHistogramMatrix() {
+    const panel = document.getElementById('histogram-main-panel');
+    if (!panel) return;
+
+    const tasks = getFilteredTasks();
+    const startDate = parseLocalDate(appState.timelineStart);
+    const totalDays = (Number(appState.timelineWeeks) || 1) * 7;
+    const cap = { ...defaultResourceCapacity(), ...(appState.resourceCapacity || {}) };
+    const totalCapPersonnel = sumPersonnelOnly(cap);
+    const barMode = document.getElementById('filter-gantt-bars')?.value || 'BOTH';
+
+    const dailyBreakdown = [];
+    const overloads = [];
+
+    for (let i = 0; i < totalDays; i++) {
+        const dObj = addDays(startDate, i);
+        const dStr = formatDateStr(dObj);
+        const totals = emptyResources();
+        tasks.forEach(t => {
+            const r = getTaskDayResources(t, dStr, barMode).byRole;
+            RESOURCE_KEYS.forEach(k => totals[k] += r[k]);
+        });
+        const excesses = RESOURCE_KEYS
+            .filter(k => totals[k] > cap[k])
+            .map(k => `${RESOURCE_LABELS[k]}: ${totals[k]}/${cap[k]}`);
+        if (excesses.length > 0) overloads.push({ dateStr: dStr, details: excesses });
+
+        dailyBreakdown.push({
+            dateStr: dStr,
+            dayLabel: formatShortDateEs(dObj),
+            dayLetter: getDayLetterEs(dObj),
+            totals,
+            totalPersonnel: sumPersonnelOnly(totals),
+            isNonWork: isNonWorkingDate(dObj),
+            hasOverload: excesses.length > 0
+        });
+    }
+
+    const maxPeak = Math.max(totalCapPersonnel, ...dailyBreakdown.map(d => d.totalPersonnel), 1);
+
+    panel.innerHTML = `
+        <div class="bg-white rounded-xl shadow-md border border-slate-300 p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-800 uppercase">Histograma de Personal y Capacidad por Especialidad</h2>
+                    <p class="text-xs text-slate-500">Tope de personal directo: <strong>${totalCapPersonnel} personas</strong> (excluye Camión Grúa)</p>
+                </div>
+                ${overloads.length > 0
+                    ? `<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-xs font-bold">⚠ ${overloads.length} día(s) exceden capacidad</span>`
+                    : `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold">✓ Dentro de capacidad</span>`}
+            </div>
+
+            <div>
+                <div class="text-[11px] font-bold uppercase text-slate-600 mb-2">Capacidad Máxima Disponible</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+                    ${RESOURCE_KEYS.map(k => `
+                        <div class="${k === 'grua' ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'} p-2 rounded-lg border flex flex-col items-center">
+                            <label class="text-[11px] font-bold text-slate-700 mb-1">${RESOURCE_LABELS[k]}</label>
+                            <input type="number" min="0" value="${cap[k]}" onchange="updateResourceCapacity('${k}', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            ${overloads.length > 0 ? `
+                <div class="bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs text-rose-800">
+                    <p class="font-bold mb-1">Alertas de sobrecarga:</p>
+                    <ul class="list-disc pl-4 space-y-0.5">
+                        ${overloads.map(o => `<li><strong>${o.dateStr}:</strong> ${o.details.join(' • ')}</li>`).join('')}
+                    </ul>
+                </div>
+            ` : ''}
+
+            <div>
+                <div class="text-[11px] font-bold uppercase text-slate-600 mb-2">Gráfico Diario de Personal</div>
+                <div class="overflow-x-auto pb-2">
+                    <div class="relative flex items-end gap-2 h-44 pt-6 pb-1 border-b-2 border-slate-400 px-2 min-w-max">
+                        <div class="absolute left-0 right-0 border-t-2 border-dashed border-rose-500/70 pointer-events-none"
+                             style="bottom: calc(${Math.round((totalCapPersonnel / maxPeak) * 100)}% + 24px);"
+                             title="Tope: ${totalCapPersonnel} personas"></div>
+                        ${dailyBreakdown.map(d => `
+                            <div class="w-14 flex flex-col items-center justify-end h-full">
+                                <span class="text-[10px] font-bold ${d.hasOverload ? 'text-rose-600' : 'text-slate-700'}">${d.totalPersonnel}p</span>
+                                <div class="w-9 rounded-t transition-all ${d.hasOverload ? 'bg-rose-600' : d.isNonWork ? 'bg-slate-400' : 'bg-blue-600'}"
+                                     style="height: ${Math.max(4, Math.round((d.totalPersonnel / maxPeak) * 100))}%;"
+                                     title="${d.dateStr}: ${d.totalPersonnel} personas"></div>
+                                <span class="text-[10px] font-mono mt-1 ${d.isNonWork ? 'text-slate-400' : 'text-slate-700'}">${d.dayLetter} ${d.dayLabel}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-[11px] font-bold uppercase text-slate-600 mb-2">Matriz Diaria por Especialidad</div>
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="w-full text-xs border-collapse min-w-max">
+                        <thead class="bg-industrial-900 text-white">
+                            <tr>
+                                <th class="p-2 text-left sticky left-0 bg-industrial-900">Especialidad (Tope)</th>
+                                ${dailyBreakdown.map(d => `<th class="p-2 text-center border-l border-industrial-700">${d.dayLetter}<br>${d.dateStr.slice(5)}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${RESOURCE_KEYS.map(k => `
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-2 font-bold sticky left-0 bg-white border-r">${RESOURCE_LABELS[k]} <span class="text-slate-400 font-normal">(${cap[k]})</span></td>
+                                    ${dailyBreakdown.map(d => {
+                                        const val = d.totals[k];
+                                        const over = val > cap[k];
+                                        return `<td class="p-2 text-center border-l font-mono ${over ? 'bg-rose-100 text-rose-800 font-extrabold' : val > 0 ? 'text-slate-800 font-semibold' : 'text-slate-300'}">${val}</td>`;
+                                    }).join('')}
+                                </tr>
+                            `).join('')}
+                            <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-400">
+                                <td class="p-2 sticky left-0 bg-slate-100 border-r">TOTAL PERSONAL (${totalCapPersonnel})</td>
+                                ${dailyBreakdown.map(d => {
+                                    const over = d.totalPersonnel > totalCapPersonnel;
+                                    return `<td class="p-2 text-center border-l font-mono ${over ? 'bg-rose-600 text-white' : 'text-blue-800'}">${d.totalPersonnel}</td>`;
+                                }).join('')}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+}
