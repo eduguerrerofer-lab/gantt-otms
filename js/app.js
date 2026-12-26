@@ -343,18 +343,40 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
         function getTaskSPI(task, refDateStr = null) {
             const budHH = getTaskBudgetedHH(task);
             const sched = getPlannedScheduledDatesForTask(task);
-            const cutStr = refDateStr || getTodayStr();
+            const cutStr = refDateStr || getActiveFilterDay() || getTodayStr();
             const cutDate = parseLocalDate(cutStr);
             const plannedDays = sched.filter(d => parseLocalDate(d) <= cutDate).length;
             const planPct = sched.length > 0 ? Math.min(100, (plannedDays / sched.length) * 100) : 0;
-            const realPct = Math.min(100, Math.max(0, Number(task.progress) || 0));
+
+            // Usa el avance histórico a la fecha de corte
+            const realPct = getProgressAtDate(task, cutStr);
+
             if (planPct <= 0) {
-                return { value: null, planPct: 0, realPct: Math.round(realPct), pvHH: 0, evHH: budHH * realPct / 100, text: realPct > 0 ? '1.00+' : '-', cls: realPct > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-slate-100 text-slate-500 border-slate-200', title: `Corte: ${cutStr}` };
+                return {
+                    value: null,
+                    planPct: 0,
+                    realPct: Math.round(realPct),
+                    pvHH: 0,
+                    evHH: budHH * realPct / 100,
+                    text: realPct > 0 ? '1.00+' : '-',
+                    cls: realPct > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-slate-100 text-slate-500 border-slate-200',
+                    title: `Corte: ${cutStr} | Real histórico: ${Math.round(realPct)}%`
+                };
             }
             const spi = realPct / planPct;
             const cls = spi >= 1 ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : spi >= 0.9 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-rose-50 text-rose-700 border-rose-300';
-            return { value: spi, planPct: Math.round(planPct), realPct: Math.round(realPct), pvHH: budHH * planPct / 100, evHH: budHH * realPct / 100, text: spi.toFixed(2), cls, title: `SPI = Real(${Math.round(realPct)}%) / Prog(${Math.round(planPct)}%) | Corte: ${cutStr}` };
+            return {
+                value: spi,
+                planPct: Math.round(planPct),
+                realPct: Math.round(realPct),
+                pvHH: budHH * planPct / 100,
+                evHH: budHH * realPct / 100,
+                text: spi.toFixed(2),
+                cls,
+                title: `SPI = Real(${Math.round(realPct)}%) / Prog(${Math.round(planPct)}%) | Corte: ${cutStr}`
+            };
         }
+
 
         function getSupervisorById(id) { return appState.supervisors.find(s => s.id === id) || { id: 'none', name: 'Sin asignar', color: '#64748b' }; }
         function getActiveFilterDay() { const v = document.getElementById('filter-day')?.value; return (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null; }
@@ -442,6 +464,7 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
 
             const avgProg = acts.reduce((s, a) => s + Math.min(100, Math.max(0, Number(a.progress) || 0)), 0) / acts.length;
             task.progress = Math.round(avgProg);
+            recordDailyProgress(task, getActiveFilterDay() || getTodayStr(), task.progress);
             if (task.progress === 100) task.status = 'Completado';
             else if (task.progress > 0 && task.status === 'Programado') task.status = 'En Ejecución';
 
@@ -1182,10 +1205,10 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             saveState(true); renderApp();
         }
         function inlineUpdateTask(id, f, v) { const t = appState.tasks.find(x => x.id === id); if (!t) return; t[f] = f === 'code' ? v.trim().toUpperCase() : v; saveState(); renderApp(); }
-        function inlineUpdateProgress(id, v) { const t = appState.tasks.find(x => x.id === id); if (!t) return; t.progress = Math.min(100, Math.max(0, parseInt(v, 10) || 0)); if (t.progress === 100) t.status = 'Completado'; saveState(); renderApp(); }
+        function inlineUpdateProgress(id, v) { const t = appState.tasks.find(x => x.id === id); if (!t) return; t.progress = Math.min(100, Math.max(0, parseInt(v, 10) || 0)); if (t.progress === 100) t.status = 'Completado'; recordDailyProgress(t, getActiveFilterDay() || getTodayStr(), t.progress); saveState(); renderApp(); }
         function inlineUpdateBudgetedHH(id, v) { const t = appState.tasks.find(x => x.id === id); if (!t) return; t.budgetedHH = Math.max(0, parseFloat(v) || 0); saveState(); renderApp(); }
         function inlineUpdateActualHH(id, v) { const t = appState.tasks.find(x => x.id === id); if (!t) return; t.actualHH = Math.max(0, parseFloat(v) || 0); saveState(); renderApp(); }
-        function inlineUpdateStatus(id, v) { const t = appState.tasks.find(x => x.id === id); if (!t) return; t.status = v; if (v === 'Completado') t.progress = 100; saveState(); renderApp(); }
+        function inlineUpdateStatus(id, v) { const t = appState.tasks.find(x => x.id === id); if (!t) return; t.status = v; if (v === 'Completado') { t.progress = 100; recordDailyProgress(t, getActiveFilterDay() || getTodayStr(), 100); } saveState(); renderApp(); }
 
         function startBarDrag(e, taskId, mode) {
             if (e.button !== 0) return;
@@ -1915,6 +1938,7 @@ function saveMetradosModal() {
     const calc = calculateTaskProgressFromMetrados(task);
     if (calc.hasMetrados) {
         task.progress = Math.round(calc.progress);
+        recordDailyProgress(task, getActiveFilterDay() || getTodayStr(), task.progress);
     }
 
     if (typeof saveState === 'function') saveState();
@@ -1954,17 +1978,21 @@ function buildTaskSCurveSeries(task, dateStrList) {
     let cumPlan = 0;
     let cumReal = 0;
 
+    const hasHistory = task?.dailyProgress && Object.keys(task.dailyProgress).length > 0;
+
     return dateStrList.map(d => {
         if (plannedWeights[d] && totalPlannedWeight > 0) {
             cumPlan += (plannedWeights[d] / totalPlannedWeight) * 100;
         }
-        if (realWeights[d] && totalRealWeight > 0) {
+        if (hasHistory) {
+            cumReal = getProgressAtDate(task, d);
+        } else if (realWeights[d] && totalRealWeight > 0) {
             cumReal += (realWeights[d] / totalRealWeight) * targetRealPct;
         }
         return {
             dateStr: d,
             planPct: Math.min(100, Number(cumPlan.toFixed(2))),
-            realPct: Math.min(targetRealPct, Number(cumReal.toFixed(2)))
+            realPct: Math.min(100, Number(cumReal.toFixed(2)))
         };
     });
 }
@@ -2200,3 +2228,23 @@ function renderSCurveTab() {
     `;
 }
 
+function recordDailyProgress(task, dateStr, progressVal) {
+    if (!task) return;
+    if (!task.dailyProgress || typeof task.dailyProgress !== 'object') {
+        task.dailyProgress = {};
+    }
+    const d = dateStr || getActiveFilterDay() || getTodayStr();
+    task.dailyProgress[d] = Math.min(100, Math.max(0, Math.round(Number(progressVal) || 0)));
+}
+
+function getProgressAtDate(task, cutDateStr) {
+    if (!task?.dailyProgress || Object.keys(task.dailyProgress).length === 0) {
+        return Math.min(100, Math.max(0, Number(task?.progress) || 0));
+    }
+    const cut = cutDateStr || getActiveFilterDay() || getTodayStr();
+    const validDates = Object.keys(task.dailyProgress)
+        .filter(d => d <= cut)
+        .sort();
+    if (validDates.length === 0) return 0; // Aún no había avance registrado en esa fecha
+    return Math.min(100, Math.max(0, Number(task.dailyProgress[validDates[validDates.length - 1]]) || 0));
+}
