@@ -221,104 +221,292 @@
             <button id="tab-gantt" type="button" onclick="switchProjectTab('gantt')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm" aria-selected="true">
                 <i class="fa-solid fa-chart-gantt mr-2"></i>Diagrama Gantt &amp; POD
             </button>
+            <button id="tab-histogram" type="button" onclick="switchProjectTab('histogram')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
+                <i class="fa-solid fa-table-cells mr-2"></i>Histograma de Personal
+            </button>
         </div>
     </nav>
 
-    <!-- Histograma de Personal y Camión Grúa (Visible en pestaña Gantt) -->
-    <section id="gantt-support-panel" class="max-w-[1920px] w-full mx-auto px-4 pt-2.5 no-print">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <button type="button" onclick="toggleHistogramTab()" class="w-full px-4 py-2.5 bg-industrial-900 text-white flex flex-wrap items-center justify-between gap-2 hover:bg-industrial-800 transition">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-chart-column text-orange-400"></i>
-                    <span class="text-xs sm:text-sm font-bold tracking-tight">Histograma de Personal y Camión Grúa (Control de Capacidad)</span>
-                    <span id="histogram-overload-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white animate-pulse">Alarma: 4 día(s) exceden capacidad</span>
+    <!-- PESTAÑA 2: HISTOGRAMA DE PERSONAL (MATRIZ DIARIA) -->
+    <section id="histogram-main-panel" class="max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col min-h-[500px] hidden">
+        <div class="bg-white rounded-xl shadow-md border border-slate-300 flex-1 overflow-auto relative print-full">
+            <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-users text-blue-700"></i>
+                    <span class="text-xs sm:text-sm font-bold text-slate-800">Matriz Diaria de Personal Directo (Prog vs Real)</span>
+                    <span id="hist-matrix-range-badge" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-semibold"></span>
                 </div>
-                <div class="flex items-center gap-2 text-xs text-slate-300">
-                    <span>Clic para desplegar / ocultar</span>
-                    <i id="histogram-chevron" class="fa-solid fa-chevron-down transition-transform" style="transform: rotate(0deg);"></i>
+                <div class="flex items-center gap-3 text-xs">
+                    <span class="flex items-center gap-1.5 font-semibold text-slate-900">
+                        <span class="w-3 h-3 bg-slate-900 inline-block rounded-sm"></span> Prog (Línea Base)
+                    </span>
+                    <span class="flex items-center gap-1.5 font-semibold text-blue-700">
+                        <span class="w-3 h-3 bg-blue-600 inline-block rounded-sm"></span> Real
+                    </span>
                 </div>
-            </button>
-            <div id="histogram-panel" class="p-4 space-y-4 border-t border-slate-200 bg-slate-50 hidden">
-                <div id="staffing-alarm-banner" class="bg-rose-50 border-l-4 border-rose-600 text-rose-900 p-3 rounded-r-lg text-xs flex items-start gap-2.5">
-                    <i class="fa-solid fa-bell text-rose-600 text-base mt-0.5"></i>
-                    <div id="staffing-alarm-details" class="space-y-1"><p class="font-bold">ALARMA DE DOTACIÓN EXCEDIDA:</p><ul class="list-disc pl-4"><li><strong>2026-12-21:</strong> Electricistas: 12/10</li><li><strong>2026-12-22:</strong> Mecánicos: 18/16 • Electricistas: 12/10 • Civiles: 9/7</li><li><strong>2026-12-23:</strong> Andamieros: 14/13 • Civiles: 9/7 • Camión Grúa: 2/1</li><li><strong>2026-12-24:</strong> Electricistas: 12/10 • Civiles: 8/7 • Camión Grúa: 2/1</li></ul></div>
-                </div>
-                <div class="bg-white p-3 rounded-xl border border-slate-200">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700"><i class="fa-solid fa-sliders text-orange-600 mr-1"></i> Dotación Máxima Disponible por Día</span>
-                    </div>
-                    <div id="capacity-inputs-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
-                    <label class="text-[11px] font-bold mb-1">Mecánicos</label>
-                    <input type="number" min="0" value="16" onchange="updateResourceCapacity('mec', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
-                </div>
-                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
-                    <label class="text-[11px] font-bold mb-1">Soldadores</label>
-                    <input type="number" min="0" value="3" onchange="updateResourceCapacity('sol', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
-                </div>
-                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
-                    <label class="text-[11px] font-bold mb-1">Riggers</label>
-                    <input type="number" min="0" value="1" onchange="updateResourceCapacity('vig', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
-                </div>
-                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
-                    <label class="text-[11px] font-bold mb-1">Andamieros</label>
-                    <input type="number" min="0" value="13" onchange="updateResourceCapacity('and', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
-                </div>
-                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
-                    <label class="text-[11px] font-bold mb-1">Electricistas</label>
-                    <input type="number" min="0" value="10" onchange="updateResourceCapacity('ele', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
-                </div>
-                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
-                    <label class="text-[11px] font-bold mb-1">Civiles</label>
-                    <input type="number" min="0" value="7" onchange="updateResourceCapacity('civ', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
-                </div>
-                <div class="bg-amber-50 border-amber-300 p-2 rounded-lg border flex flex-col items-center">
-                    <label class="text-[11px] font-bold mb-1">Camión Grúa</label>
-                    <input type="number" min="0" value="1" onchange="updateResourceCapacity('grua', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
-                </div></div>
-                </div>
-                <div id="histogram-chart-container" class="bg-white p-3.5 rounded-xl border border-slate-200 overflow-x-auto">
-                <div class="flex items-end gap-2 h-36 pt-4 pb-1 border-b border-slate-300 px-2">
-                    
-                        <div onclick="toggleDayFromHeader('2026-12-21')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
-                            <span class="text-[10px] font-bold text-rose-600">33p</span>
-                            <div class="w-8 rounded-t bg-rose-600" style="height:62%"></div>
-                            <span class="text-[9px] font-mono mt-1">12-21</span>
-                        </div>
-                        <div onclick="toggleDayFromHeader('2026-12-22')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
-                            <span class="text-[10px] font-bold text-rose-600">53p</span>
-                            <div class="w-8 rounded-t bg-rose-600" style="height:100%"></div>
-                            <span class="text-[9px] font-mono mt-1">12-22</span>
-                        </div>
-                        <div onclick="toggleDayFromHeader('2026-12-23')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
-                            <span class="text-[10px] font-bold text-rose-600">51p</span>
-                            <div class="w-8 rounded-t bg-rose-600" style="height:96%"></div>
-                            <span class="text-[9px] font-mono mt-1">12-23</span>
-                        </div>
-                        <div onclick="toggleDayFromHeader('2026-12-24')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
-                            <span class="text-[10px] font-bold text-rose-600">41p</span>
-                            <div class="w-8 rounded-t bg-rose-600" style="height:77%"></div>
-                            <span class="text-[9px] font-mono mt-1">12-24</span>
-                        </div>
-                        <div onclick="toggleDayFromHeader('2026-12-25')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
-                            <span class="text-[10px] font-bold text-slate-700">0p</span>
-                            <div class="w-8 rounded-t bg-blue-600" style="height:0%"></div>
-                            <span class="text-[9px] font-mono mt-1">12-25</span>
-                        </div>
-                        <div onclick="toggleDayFromHeader('2026-12-26')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
-                            <span class="text-[10px] font-bold text-slate-700">0p</span>
-                            <div class="w-8 rounded-t bg-blue-600" style="height:0%"></div>
-                            <span class="text-[9px] font-mono mt-1">12-26</span>
-                        </div>
-                        <div onclick="toggleDayFromHeader('2026-12-27')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
-                            <span class="text-[10px] font-bold text-slate-700">0p</span>
-                            <div class="w-8 rounded-t bg-blue-600" style="height:0%"></div>
-                            <span class="text-[9px] font-mono mt-1">12-27</span>
-                        </div>
-                </div></div>
+            </div>
+            <div id="daily-histogram-matrix-container" class="overflow-x-auto p-3">
+                <!-- Se genera dinámicamente desde JS -->
             </div>
         </div>
     </section>
+```[cite: 12]
+
+---
+
+### Paso 2: Agrega esta lógica en tu **`js/app.js`** (al final del archivo)
+
+Pega este código al final de `js/app.js`. Con esto:
+* El cambio entre pestañas oculta/muestra **Diagrama Gantt** y **Histograma de Personal** sin perder nada[cite: 12].
+* La matriz diaria lee **`timeline-start`** y **`timeline-weeks`** (de tu barra de filtros global) y agrupa los días por mes (`Dic-26`, `Ene-27`, etc.) con las fechas en vertical, tal como tu imagen[cite: 11, 12].
+* Suma automáticamente **`MECÁNICO`**, **`ELECTRICISTA`**, **`ANDAMIERO`**, **`CIVIL`**, **`SOLDADOR`**, **`RIGGER`**, **`VIGÍA`**, **`PERSONAL DE LIMPIEZA`** y **`SUBTOTAL DIRECTO`** mostrando `Prog` en negro y `Real` en azul[cite: 11].
+
+```javascript
+// === PESTAÑAS Y MATRIZ DIARIA DE HISTOGRAMA DE PERSONAL ===
+window.switchProjectTab = function(tabName) {
+    const tabGantt = document.getElementById('tab-gantt');
+    const tabHist = document.getElementById('tab-histogram');
+    const panelGantt = document.getElementById('gantt-main-panel');
+    const panelHist = document.getElementById('histogram-main-panel');
+
+    const activeCls = ['border-blue-700', 'text-blue-800', 'bg-white', 'shadow-sm'];
+    const inactiveCls = ['border-transparent', 'text-slate-600'];
+
+    if (tabName === 'histogram') {
+        if (panelGantt) panelGantt.classList.add('hidden');
+        if (panelHist) panelHist.classList.remove('hidden');
+
+        if (tabGantt) {
+            tabGantt.classList.remove(...activeCls);
+            tabGantt.classList.add(...inactiveCls);
+            tabGantt.setAttribute('aria-selected', 'false');
+        }
+        if (tabHist) {
+            tabHist.classList.remove(...inactiveCls);
+            tabHist.classList.add(...activeCls);
+            tabHist.setAttribute('aria-selected', 'true');
+        }
+        renderDailyHistogramMatrix();
+    } else {
+        if (panelHist) panelHist.classList.add('hidden');
+        if (panelGantt) panelGantt.classList.remove('hidden');
+
+        if (tabHist) {
+            tabHist.classList.remove(...activeCls);
+            tabHist.classList.add(...inactiveCls);
+            tabHist.setAttribute('aria-selected', 'false');
+        }
+        if (tabGantt) {
+            tabGantt.classList.remove(...inactiveCls);
+            tabGantt.classList.add(...activeCls);
+            tabGantt.setAttribute('aria-selected', 'true');
+        }
+    }
+};
+
+window.renderDailyHistogramMatrix = function() {
+    const container = document.getElementById('daily-histogram-matrix-container');
+    if (!container) return;
+
+    const startInput = document.getElementById('timeline-start');
+    const weeksInput = document.getElementById('timeline-weeks');
+    const startStr = (startInput && startInput.value) || (window.appState && window.appState.timelineStart) || '2026-12-21';
+    const weeks = parseInt((weeksInput && weeksInput.value) || (window.appState && window.appState.timelineWeeks) || 1, 10);
+    const totalDays = weeks * 7;
+
+    const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const dates = [];
+    const monthGroups = [];
+
+    const [sy, sm, sd] = startStr.split('-').map(Number);
+    const baseDate = new Date(sy, sm - 1, sd);
+
+    for (let i = 0; i < totalDays; i++) {
+        const d = new Date(baseDate);
+        d.setDate(baseDate.getDate() + i);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const iso = `${y}-${m}-${day}`;
+        const label = `${day}/${m}/${y}`;
+        const monthKey = `${monthNames[d.getMonth()]}-${String(y).slice(-2)}`;
+
+        dates.push({ iso, label, monthKey });
+
+        if (!monthGroups.length || monthGroups[monthGroups.length - 1].label !== monthKey) {
+            monthGroups.push({ label: monthKey, count: 1 });
+        } else {
+            monthGroups[monthGroups.length - 1].count++;
+        }
+    }
+
+    const badge = document.getElementById('hist-matrix-range-badge');
+    if (badge && dates.length) {
+        badge.textContent = `${dates[0].label} al ${dates[dates.length - 1].label} (${totalDays} días)`;
+    }
+
+    // Obtener OTMs filtradas si existe la función o todas desde appState
+    const tasks = (typeof getFilteredTasks === 'function')
+        ? getFilteredTasks()
+        : ((window.appState && Array.isArray(window.appState.tasks)) ? window.appState.tasks : []);
+
+    // Categorías exactas de tu formato Excel
+    const categories = [
+        { key: 'mec', label: 'MECÁNICO' },
+        { key: 'ele', label: 'ELECTRICISTA' },
+        { key: 'and', label: 'ANDAMIERO' },
+        { key: 'civ', label: 'CIVIL' },
+        { key: 'sol', label: 'SOLDADOR' },
+        { key: 'rig', label: 'RIGGER' },
+        { key: 'vig', label: 'VIGÍA' },
+        { key: 'lim', label: 'PERSONAL DE LIMPIEZA' }
+    ];
+
+    // Acumuladores diarios: prog[catKey][iso] y real[catKey][iso]
+    const prog = {};
+    const real = {};
+    categories.forEach(c => {
+        prog[c.key] = {};
+        real[c.key] = {};
+        dates.forEach(dt => {
+            prog[c.key][dt.iso] = 0;
+            real[c.key][dt.iso] = 0;
+        });
+    });
+
+    tasks.forEach(task => {
+        const pRes = task.plannedDailyResources || {};
+        const aRes = task.dailyResources || {};
+
+        dates.forEach(dt => {
+            const pDay = pRes[dt.iso];
+            if (pDay) {
+                prog.mec[dt.iso] += Number(pDay.mec || 0);
+                prog.ele[dt.iso] += Number(pDay.ele || 0);
+                prog.and[dt.iso] += Number(pDay.and || 0);
+                prog.civ[dt.iso] += Number(pDay.civ || 0);
+                prog.sol[dt.iso] += Number(pDay.sol || 0);
+                // En tus datos actuales 'vig' almacena Riggers
+                prog.rig[dt.iso] += Number(pDay.rig != null ? pDay.rig : (pDay.vig || 0));
+                prog.vig[dt.iso] += Number(pDay.vigia || 0);
+                prog.lim[dt.iso] += Number(pDay.lim || 0);
+            }
+            const aDay = aRes[dt.iso];
+            if (aDay) {
+                real.mec[dt.iso] += Number(aDay.mec || 0);
+                real.ele[dt.iso] += Number(aDay.ele || 0);
+                real.and[dt.iso] += Number(aDay.and || 0);
+                real.civ[dt.iso] += Number(aDay.civ || 0);
+                real.sol[dt.iso] += Number(aDay.sol || 0);
+                real.rig[dt.iso] += Number(aDay.rig != null ? aDay.rig : (aDay.vig || 0));
+                real.vig[dt.iso] += Number(aDay.vigia || 0);
+                real.lim[dt.iso] += Number(aDay.lim || 0);
+            }
+        });
+    });
+
+    // Subtotal Directo por día
+    const subProg = {};
+    const subReal = {};
+    dates.forEach(dt => {
+        subProg[dt.iso] = categories.reduce((acc, c) => acc + (prog[c.key][dt.iso] || 0), 0);
+        subReal[dt.iso] = categories.reduce((acc, c) => acc + (real[c.key][dt.iso] || 0), 0);
+    });
+
+    // Construir HTML de la tabla estilo Excel
+    let html = `
+    <table class="border-collapse text-xs w-max min-w-full border border-slate-400 font-sans">
+        <thead>
+            <tr>
+                <th colspan="2" class="sticky left-0 z-20 bg-white border border-slate-400"></th>
+                ${monthGroups.map(mg => `
+                    <th colspan="${mg.count}" class="bg-[#a6a6a6] text-slate-950 font-bold text-center py-1.5 px-2 border border-slate-500 text-xs">
+                        ${mg.label}
+                    </th>
+                `).join('')}
+            </tr>
+            <tr>
+                <th class="sticky left-0 z-20 bg-[#a6a6a6] text-slate-950 font-bold text-center px-3 py-2 border border-slate-500 min-w-[180px]">
+                    CATEGORÍA
+                </th>
+                <th class="sticky left-[180px] z-20 bg-[#a6a6a6] text-slate-950 font-bold text-center px-2 py-2 border border-slate-500 min-w-[68px]">
+                    CLASE
+                </th>
+                ${dates.map(dt => `
+                    <th class="bg-[#a6a6a6] text-slate-950 font-bold border border-slate-500 px-1 py-2 align-bottom min-w-[34px]">
+                        <div class="mx-auto text-[10px] leading-none" style="writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;">
+                            ${dt.label}
+                        </div>
+                    </th>
+                `).join('')}
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="bg-white">
+                <td colspan="${dates.length + 2}" class="sticky left-0 z-10 bg-white font-extrabold text-slate-900 px-2.5 py-1.5 border border-slate-400">
+                    PERSONAL DIRECTO
+                </td>
+            </tr>
+    `;
+
+    categories.forEach(cat => {
+        // Fila Prog (Negro)
+        html += `
+            <tr class="bg-white hover:bg-slate-50">
+                <td rowspan="2" class="sticky left-0 z-10 bg-white font-semibold text-slate-900 px-3 py-1 border border-slate-400 align-middle">
+                    ${cat.label}
+                </td>
+                <td class="sticky left-[180px] z-10 bg-white text-center font-medium text-slate-900 px-2 py-0.5 border border-slate-400">
+                    Prog
+                </td>
+                ${dates.map(dt => {
+                    const v = prog[cat.key][dt.iso];
+                    return `<td class="text-center font-medium text-slate-900 px-1 py-0.5 border border-slate-400 tabular-nums">${v > 0 ? v : ''}</td>`;
+                }).join('')}
+            </tr>
+            <tr class="bg-white hover:bg-blue-50/40">
+                <td class="sticky left-[180px] z-10 bg-white text-center font-medium text-blue-700 px-2 py-0.5 border border-slate-400">
+                    Real
+                </td>
+                ${dates.map(dt => {
+                    const v = real[cat.key][dt.iso];
+                    return `<td class="text-center font-medium text-blue-700 px-1 py-0.5 border border-slate-400 tabular-nums">${v > 0 ? v : ''}</td>`;
+                }).join('')}
+            </tr>
+        `;
+    });
+
+    // Subtotal Directo
+    html += `
+            <tr class="bg-slate-50 font-bold">
+                <td rowspan="2" class="sticky left-0 z-10 bg-slate-50 font-extrabold text-slate-950 px-3 py-1 border border-slate-500 align-middle">
+                    SUBTOTAL DIRECTO
+                </td>
+                <td class="sticky left-[180px] z-10 bg-slate-50 text-center font-bold text-slate-950 px-2 py-1 border border-slate-500">
+                    Prog
+                </td>
+                ${dates.map(dt => {
+                    const v = subProg[dt.iso];
+                    const alertCls = v > 55 ? 'bg-rose-100 text-rose-800' : 'text-slate-950';
+                    return `<td class="text-center font-bold px-1 py-1 border border-slate-500 tabular-nums ${alertCls}">${v > 0 ? v : '0'}</td>`;
+                }).join('')}
+            </tr>
+            <tr class="bg-slate-50 font-bold">
+                <td class="sticky left-[180px] z-10 bg-slate-50 text-center font-bold text-blue-700 px-2 py-1 border border-slate-500">
+                    Real
+                </td>
+                ${dates.map(dt => {
+                    const v = subReal[dt.iso];
+                    const alertCls = v > 55 ? 'bg-rose-100 text-rose-800' : 'text-blue-700';
+                    return `<td class="text-center font-bold px-1 py-1 border border-slate-500 tabular-nums ${alertCls}">${v > 0 ? v : '0'}</td>`;
+                }).join('')}
+            </tr>
+        </tbody>
+    </table>
+    `;
+
+    container.innerHTML = html;
+};
 
     <!-- PESTAÑA 1: DIAGRAMA GANTT CON DESGLOSE POD -->
     <main id="gantt-main-panel" class="max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col min-h-[500px]">
