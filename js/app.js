@@ -1539,6 +1539,7 @@ saveState = function (showToastMsg = false) {
 window.addEventListener('DOMContentLoaded', () => {
     syncRemoteData();
 });
+
 let expandedHistOtms = new Set();
 
 function toggleHistOtmExpand(taskId) {
