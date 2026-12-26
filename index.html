@@ -216,25 +216,19 @@
     </div>
 
     <!-- Navegación Principal por Pestañas -->
-<nav id="project-main-tabs" class="max-w-[1920px] w-full mx-auto px-4 pt-3 no-print" aria-label="Vistas del proyecto">
-    <div class="flex gap-2 border-b border-slate-300">
-        <button id="tab-gantt" type="button" onclick="switchProjectTab('gantt')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm" aria-selected="true">
-            <i class="fa-solid fa-chart-gantt mr-2"></i>Diagrama Gantt &amp; POD
-        </button>
-        <button id="tab-histogram" type="button" onclick="switchProjectTab('histogram')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
-            <i class="fa-solid fa-table-cells mr-2"></i>Histograma de Personal
-        </button>
-        <button id="tab-scurve" type="button" onclick="switchProjectTab('scurve')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
-            <i class="fa-solid fa-chart-line mr-2"></i>Curva S &amp; Tiempo
-        </button>
-    </div>
-</nav>
-
-    <!-- PESTAÑA 2: HISTOGRAMA DE PERSONAL -->
-    <main id="histogram-main-panel" class="hidden max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col gap-3"></main>
-
-<!-- 3: CURVA S & TIEMPO -->
-<main id="scurve-main-panel" class="hidden max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col gap-3"></main>
+    <nav id="project-main-tabs" class="max-w-[1920px] w-full mx-auto px-4 pt-3 no-print" aria-label="Vistas del proyecto">
+        <div class="flex gap-2 border-b border-slate-300">
+            <button id="tab-gantt" type="button" onclick="switchProjectTab('gantt')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm" aria-selected="true">
+                <i class="fa-solid fa-chart-gantt mr-2"></i>Diagrama Gantt &amp; POD
+            </button>
+            <button id="tab-histogram" type="button" onclick="switchProjectTab('histogram')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
+                <i class="fa-solid fa-table-cells mr-2"></i>Histograma de Personal
+            </button>
+            <button id="tab-scurve" type="button" onclick="switchProjectTab('scurve')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
+                <i class="fa-solid fa-chart-line mr-2"></i>Curva S &amp; Tiempo
+            </button>
+        </div>
+    </nav>
 
     <!-- PESTAÑA 1: DIAGRAMA GANTT CON DESGLOSE POD -->
     <main id="gantt-main-panel" class="max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col min-h-[500px]">
@@ -242,6 +236,12 @@
             <div id="gantt-root" class="min-w-max"></div>
         </div>
     </main>
+
+    <!-- PESTAÑA 2: HISTOGRAMA DE PERSONAL -->
+    <main id="histogram-main-panel" class="hidden max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col gap-3"></main>
+
+    <!-- PESTAÑA 3: CURVA S & TIEMPO -->
+    <main id="scurve-main-panel" class="hidden max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col gap-3"></main>
 
     <!-- MODAL: NOTAS ESTRUCTURADAS -->
     <div id="notes-modal" class="fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4 hidden">
@@ -513,7 +513,69 @@
         </div>
     </div>
 
-    
+    <!-- MODAL: CONTROL DE METRADOS DIARIO (PROG vs REAL) -->
+    <div id="metrados-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-300 w-full max-w-[96vw] max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="bg-industrial-900 text-white px-4 py-3 flex items-center justify-between">
+                <div>
+                    <h3 id="metrados-modal-title" class="text-sm font-bold uppercase tracking-wide">Control de Metrados Diario (PROG vs REAL)</h3>
+                    <p id="metrados-modal-subtitle" class="text-[11px] text-slate-300"></p>
+                </div>
+                <button type="button" onclick="closeMetradosModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                    <div class="flex flex-wrap items-center gap-5 text-xs">
+                        <div>
+                            <span class="text-slate-500 block text-[10px] uppercase font-bold">Avance Prog. OTM</span>
+                            <span id="metrados-modal-prog-pct" class="text-xl font-extrabold text-blue-700">0.0%</span>
+                        </div>
+                        <div class="border-l pl-4">
+                            <span class="text-slate-500 block text-[10px] uppercase font-bold">Avance Real OTM</span>
+                            <span id="metrados-modal-progress" class="text-xl font-extrabold text-red-600">0.0%</span>
+                        </div>
+                        <div class="border-l pl-4">
+                            <span class="text-slate-500 block text-[10px] uppercase font-bold">HH Ganadas / Peso</span>
+                            <span id="metrados-modal-hh" class="text-sm font-bold text-slate-800">0 / 0 HH</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1">
+                            <input id="metrados-add-date" type="date" class="text-xs font-mono border-none focus:outline-none">
+                            <button type="button" onclick="addMetradoDate()" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+                                + Día
+                            </button>
+                        </div>
+                        <button type="button" onclick="addMetradoRow()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Agregar Partida
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="w-full text-xs border-collapse min-w-max">
+                        <thead id="metrados-modal-thead" class="bg-emerald-800 text-white uppercase text-[10px]"></thead>
+                        <tbody id="metrados-modal-tbody" class="divide-y"></tbody>
+                    </table>
+                </div>
+
+                <p class="text-[11px] text-slate-500">
+                    <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>
+                    Ingresa el metrado diario en las filas <strong>PROG</strong> (azul) y <strong>REAL</strong> (rojo). Al guardar, se recalculan automáticamente el <strong>% Real</strong>, el <strong>SPI</strong> y el historial diario de la <strong>Curva S</strong>.
+                </p>
+            </div>
+
+            <div class="bg-slate-50 px-4 py-3 border-t flex items-center justify-end gap-2">
+                <button type="button" onclick="closeMetradosModal()" class="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold">Cancelar</button>
+                <button type="button" onclick="saveMetradosModal()" class="px-4 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar y Actualizar Curva S
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script src="js/data.js"></script>
     <script src="js/state.js"></script>
@@ -523,66 +585,5 @@
     <script src="js/reports.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/app.js"></script>
-<!-- MODAL: CONTROL DE METRADOS DIARIO (PROG vs REAL) -->
- <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2 py-1">
-    <input id="metrados-add-date" type="date" class="text-xs font-mono border-none focus:outline-none">
-    <button type="button" onclick="addMetradoDate()" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-        + Día
-    </button>
-</div>
-<div id="metrados-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
-    <div class="bg-white rounded-xl shadow-2xl border border-slate-300 w-full max-w-[96vw] max-h-[92vh] flex flex-col overflow-hidden">
-        <div class="bg-industrial-900 text-white px-4 py-3 flex items-center justify-between">
-            <div>
-                <h3 id="metrados-modal-title" class="text-sm font-bold uppercase tracking-wide">Control de Metrados Diario (PROG vs REAL)</h3>
-                <p id="metrados-modal-subtitle" class="text-[11px] text-slate-300"></p>
-            </div>
-            <button type="button" onclick="closeMetradosModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="p-4 overflow-y-auto flex-1 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                <div class="flex flex-wrap items-center gap-5 text-xs">
-                    <div>
-                        <span class="text-slate-500 block text-[10px] uppercase font-bold">Avance Prog. OTM</span>
-                        <span id="metrados-modal-prog-pct" class="text-xl font-extrabold text-blue-700">0.0%</span>
-                    </div>
-                    <div class="border-l pl-4">
-                        <span class="text-slate-500 block text-[10px] uppercase font-bold">Avance Real OTM</span>
-                        <span id="metrados-modal-progress" class="text-xl font-extrabold text-red-600">0.0%</span>
-                    </div>
-                    <div class="border-l pl-4">
-                        <span class="text-slate-500 block text-[10px] uppercase font-bold">HH Ganadas / Peso</span>
-                        <span id="metrados-modal-hh" class="text-sm font-bold text-slate-800">0 / 0 HH</span>
-                    </div>
-                </div>
-                <button type="button" onclick="addMetradoRow()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
-                    <i class="fa-solid fa-plus"></i> Agregar Partida
-                </button>
-            </div>
-
-            <div class="overflow-x-auto border rounded-lg">
-                <table class="w-full text-xs border-collapse min-w-max">
-                    <thead id="metrados-modal-thead" class="bg-emerald-800 text-white uppercase text-[10px]"></thead>
-                    <tbody id="metrados-modal-tbody" class="divide-y"></tbody>
-                </table>
-            </div>
-
-            <p class="text-[11px] text-slate-500">
-                <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>
-                Ingresa el metrado diario en las filas <strong>PROG</strong> (azul) y <strong>REAL</strong> (rojo). Al guardar, se recalculan automáticamente el <strong>% Real</strong>, el <strong>SPI</strong> y el historial diario de la <strong>Curva S</strong>.
-            </p>
-        </div>
-
-        <div class="bg-slate-50 px-4 py-3 border-t flex items-center justify-end gap-2">
-            <button type="button" onclick="closeMetradosModal()" class="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold">Cancelar</button>
-            <button type="button" onclick="saveMetradosModal()" class="px-4 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold">
-                <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar y Actualizar Curva S
-            </button>
-        </div>
-    </div>
-</div>
 
 </body></html>
