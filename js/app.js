@@ -594,8 +594,12 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             renderDailyControl();
             if (currentTab === 'histogram' && typeof renderDailyHistogramMatrix === 'function') {
                 renderDailyHistogramMatrix();
-            }            
+            }
+            if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') {
+                renderSCurveTab();
+            }
         }
+         
                     if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') {
                 renderSCurveTab();
             }
@@ -1792,16 +1796,22 @@ let tempMetradosList = [];
 let metradosDateList = [];
 
 function getMetradosDateRange(task) {
+    const planned = getPlannedScheduledDatesForTask(task) || [];
+    const real = getEffectiveScheduledDates(task) || [];
+    const withMetrados = Array.isArray(task?.metrados)
+        ? task.metrados.flatMap(m => [
+            ...Object.keys(m.dailyProg || {}),
+            ...Object.keys(m.dailyReal || {})
+        ])
+        : [];
+    const combined = [...new Set([...planned, ...real, ...withMetrados])].sort();
+    if (combined.length > 0) return combined;
+
     const start = parseLocalDate(appState.timelineStart);
     const totalDays = (Number(appState.timelineWeeks) || 1) * 7;
-    const base = dateListBetween(start, addDays(start, totalDays - 1));
-    // Si la OTM tiene fechas programadas fuera del rango actual, las incluimos también
-    const extra = [
-        ...getPlannedScheduledDatesForTask(task),
-        ...getEffectiveScheduledDates(task)
-    ];
-    return [...new Set([...base, ...extra])].sort();
+    return dateListBetween(start, addDays(start, totalDays - 1));
 }
+
 
 function sumMapValues(obj) {
     if (!obj || typeof obj !== 'object') return 0;
@@ -1883,6 +1893,18 @@ function addMetradoRow() {
         dailyReal: {}
     });
     renderMetradosModalRows();
+}
+
+function addMetradoDate() {
+    const input = document.getElementById('metrados-add-date');
+    const newDate = input?.value;
+    if (!newDate) return;
+    if (!metradosDateList.includes(newDate)) {
+        metradosDateList.push(newDate);
+        metradosDateList.sort();
+        renderMetradosModalRows();
+    }
+    input.value = '';
 }
 
 function removeMetradoRow(idx) {
@@ -2062,22 +2084,6 @@ function saveMetradosModal() {
     if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') renderSCurveTab();
 }
 
-function saveMetradosModal() {
-    const task = (appState.tasks || []).find(t => t.id === activeMetradosTaskId);
-    if (!task) return;
-
-    task.metrados = tempMetradosList.filter(m => (m.name && m.name.trim() !== '') || (Number(m.total) || 0) > 0);
-    const calc = calculateTaskProgressFromMetrados(task);
-    if (calc.hasMetrados) {
-        task.progress = Math.round(calc.progress);
-        recordDailyProgress(task, getActiveFilterDay() || getTodayStr(), task.progress);
-    }
-
-    if (typeof saveState === 'function') saveState();
-    closeMetradosModal();
-    if (typeof renderApp === 'function') renderApp();
-    if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') renderSCurveTab();
-}
 let activeSCurveOtmId = 'ALL';
 
 function setSCurveOtm(taskId) {
