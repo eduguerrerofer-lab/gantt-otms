@@ -1577,14 +1577,36 @@ function renderDailyHistogramMatrix() {
         });
     }
 
+    // Construir filas por OTM (solo las que tienen personal en el periodo visible)
+    const otmRows = tasks.map(t => {
+        const sup = getSupervisorById(t.supervisorId);
+        let rowTotal = 0;
+        let peakDay = 0;
+        const cells = dailyBreakdown.map(d => {
+            const dayInfo = getTaskDayResources(t, d.dateStr, barMode);
+            const pers = sumPersonnelOnly(dayInfo.byRole);
+            const grua = dayInfo.byRole.grua || 0;
+            rowTotal += pers;
+            if (pers > peakDay) peakDay = pers;
+            return {
+                dateStr: d.dateStr,
+                pers,
+                grua,
+                source: dayInfo.source,
+                byRole: dayInfo.byRole
+            };
+        });
+        return { task: t, sup, cells, rowTotal, peakDay };
+    }).filter(r => r.rowTotal > 0 || r.cells.some(c => c.grua > 0));
+
     const maxPeak = Math.max(totalCapPersonnel, ...dailyBreakdown.map(d => d.totalPersonnel), 1);
 
     panel.innerHTML = `
-        <div class="bg-white rounded-xl shadow-md border border-slate-300 p-4 space-y-4">
+        <div class="bg-white rounded-xl shadow-md border border-slate-300 p-4 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                 <div>
-                    <h2 class="text-sm font-bold text-slate-800 uppercase">Histograma de Personal y Capacidad por Especialidad</h2>
-                    <p class="text-xs text-slate-500">Tope de personal directo: <strong>${totalCapPersonnel} personas</strong> (excluye Camión Grúa)</p>
+                    <h2 class="text-sm font-bold text-slate-800 uppercase">Histograma de Personal y Capacidad por Especialidad y OTM</h2>
+                    <p class="text-xs text-slate-500">Tope de personal directo: <strong>${totalCapPersonnel} personas</strong> (excluye Camión Grúa) • OTMs activas en el rango: <strong>${otmRows.length}</strong></p>
                 </div>
                 ${overloads.length > 0
                     ? `<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-xs font-bold">⚠ ${overloads.length} día(s) exceden capacidad</span>`
@@ -1632,6 +1654,67 @@ function renderDailyHistogramMatrix() {
                 </div>
             </div>
 
+            <!-- NUEVA TABLA: MATRIZ DIARIA POR OTM -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="text-[11px] font-bold uppercase text-slate-600">Matriz Diaria de Personal por OTM</div>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-100 border border-blue-400 inline-block"></span> Programado (LB0)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-100 border border-red-400 inline-block"></span> Real</span>
+                        <span class="text-slate-400 italic">Clic en una celda para editar</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="w-full text-xs border-collapse min-w-max">
+                        <thead class="bg-industrial-900 text-white">
+                            <tr>
+                                <th class="p-2 text-left sticky left-0 z-10 bg-industrial-900 w-28">OTM</th>
+                                <th class="p-2 text-left sticky left-28 z-10 bg-industrial-900 w-56 border-l border-industrial-700">Descripción / Sup.</th>
+                                ${dailyBreakdown.map(d => `<th class="p-2 text-center border-l border-industrial-700 w-16 ${d.isNonWork ? 'text-slate-400' : ''}">${d.dayLetter}<br>${d.dateStr.slice(5)}</th>`).join('')}
+                                <th class="p-2 text-center border-l border-industrial-700 bg-industrial-800 w-16">Pico</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            ${otmRows.length === 0
+                                ? `<tr><td colspan="${dailyBreakdown.length + 3}" class="p-6 text-center text-slate-500">No hay OTMs con personal asignado en el rango de fechas actual.</td></tr>`
+                                : otmRows.map(r => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="p-2 font-mono font-bold text-slate-800 sticky left-0 bg-white border-r">${escapeHtml(r.task.code)}</td>
+                                        <td class="p-2 sticky left-28 bg-white border-r max-w-[224px] truncate" title="${escapeHtml(r.task.description)} — ${escapeHtml(r.sup.name)}">
+                                            <div class="font-medium text-slate-800 truncate">${escapeHtml(r.task.description)}</div>
+                                            <div class="text-[10px] text-slate-500 flex items-center gap-1">
+                                                <span class="w-2 h-2 rounded-full inline-block" style="background-color:${r.sup.color}"></span>
+                                                ${escapeHtml(r.sup.name)}
+                                            </div>
+                                        </td>
+                                        ${r.cells.map(c => {
+                                            const modeForModal = c.source === 'PLANNED' ? 'PLANNED' : 'ACTUAL';
+                                            const tooltip = RESOURCE_KEYS.filter(k => c.byRole[k] > 0).map(k => `${RESOURCE_LABELS[k]}: ${c.byRole[k]}`).join(', ');
+                                            const cellCls = c.pers > 0
+                                                ? (c.source === 'PLANNED' ? 'bg-blue-50 text-blue-800 font-bold border-blue-200' : 'bg-red-50 text-red-700 font-bold border-red-200')
+                                                : (c.grua > 0 ? 'bg-amber-50 text-amber-800 font-semibold' : 'text-slate-300');
+                                            return `<td onclick="openDailyMatrixModal('${r.task.id}', '${c.dateStr}', '${modeForModal}')"
+                                                        class="p-2 text-center border-l font-mono cursor-pointer hover:ring-1 hover:ring-inset hover:ring-orange-400 ${cellCls}"
+                                                        title="${c.dateStr}${tooltip ? ' | ' + tooltip : ''}">
+                                                        ${c.pers > 0 ? `${c.pers}${c.grua > 0 ? `<span class="text-[9px] text-amber-700 block">+${c.grua}G</span>` : ''}` : (c.grua > 0 ? `<span class="text-[10px]">${c.grua}G</span>` : '0')}
+                                                    </td>`;
+                                        }).join('')}
+                                        <td class="p-2 text-center border-l font-mono font-extrabold bg-slate-50 text-slate-800">${r.peakDay}</td>
+                                    </tr>
+                                `).join('')}
+                            <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-400">
+                                <td class="p-2 sticky left-0 bg-slate-100 border-r" colspan="2">TOTAL PERSONAL (${totalCapPersonnel})</td>
+                                ${dailyBreakdown.map(d => {
+                                    const over = d.totalPersonnel > totalCapPersonnel;
+                                    return `<td class="p-2 text-center border-l font-mono ${over ? 'bg-rose-600 text-white' : 'text-blue-800'}">${d.totalPersonnel}</td>`;
+                                }).join('')}
+                                <td class="p-2 text-center border-l font-mono text-slate-700">${Math.max(...dailyBreakdown.map(d => d.totalPersonnel), 0)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <div>
                 <div class="text-[11px] font-bold uppercase text-slate-600 mb-2">Matriz Diaria por Especialidad</div>
                 <div class="overflow-x-auto border rounded-lg">
@@ -1667,3 +1750,4 @@ function renderDailyHistogramMatrix() {
         </div>
     `;
 }
+
