@@ -216,27 +216,19 @@
     </div>
 
     <!-- Navegación Principal por Pestañas -->
-    <nav id="project-main-tabs" class="max-w-[1920px] w-full mx-auto px-4 pt-3 no-print" aria-label="Vistas del proyecto">
-        <div class="flex gap-2 border-b border-slate-300">
-            <button id="tab-gantt" type="button" onclick="switchProjectTab('gantt')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm" aria-selected="true">
-                <i class="fa-solid fa-chart-gantt mr-2"></i>Diagrama Gantt &amp; POD
-            </button>
-            <button id="tab-histogram" type="button" onclick="switchProjectTab('histogram')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
-                <i class="fa-solid fa-table-cells mr-2"></i>Histograma de Personal
-            </button>
+<nav id="project-main-tabs" class="max-w-[1920px] w-full mx-auto px-4 pt-3 no-print" aria-label="Vistas del proyecto">
+    <div class="flex gap-2 border-b border-slate-300">
+        <button id="tab-gantt" type="button" onclick="switchProjectTab('gantt')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm" aria-selected="true">
+            <i class="fa-solid fa-chart-gantt mr-2"></i>Diagrama Gantt &amp; POD
+        </button>
+        <button id="tab-histogram" type="button" onclick="switchProjectTab('histogram')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
+            <i class="fa-solid fa-table-cells mr-2"></i>Histograma de Personal
+        </button>
         <button id="tab-scurve" type="button" onclick="switchProjectTab('scurve')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
+            <i class="fa-solid fa-chart-line mr-2"></i>Curva S &amp; Tiempo
+        </button>
     </div>
-    <i class="fa-solid fa-chart-line mr-2"></i>Curva S &amp; Tiempo
-</button>
-
-    </nav>
-
-    <!-- PESTAÑA 1: DIAGRAMA GANTT CON DESGLOSE POD -->
-    <main id="gantt-main-panel" class="max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col min-h-[500px]">
-        <div id="gantt-wrapper" class="bg-white rounded-xl shadow-md border border-slate-300 flex-1 overflow-auto relative print-full">
-            <div id="gantt-root" class="min-w-max"></div>
-        </div>
-    </main>
+</nav>
 
     <!-- PESTAÑA 2: HISTOGRAMA DE PERSONAL -->
     <main id="histogram-main-panel" class="hidden max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col gap-3"></main>
