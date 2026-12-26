@@ -224,7 +224,10 @@
             <button id="tab-histogram" type="button" onclick="switchProjectTab('histogram')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
                 <i class="fa-solid fa-table-cells mr-2"></i>Histograma de Personal
             </button>
-        </div>
+        </div><button id="tab-scurve" type="button" onclick="switchProjectTab('scurve')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition" aria-selected="false">
+    <i class="fa-solid fa-chart-line mr-2"></i>Curva S &amp; Tiempo
+</button>
+
     </nav>
 
     <!-- PESTAÑA 1: DIAGRAMA GANTT CON DESGLOSE POD -->
@@ -237,6 +240,8 @@
     <!-- PESTAÑA 2: HISTOGRAMA DE PERSONAL -->
     <main id="histogram-main-panel" class="hidden max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col gap-3"></main>
 
+<!-- 3: CURVA S & TIEMPO -->
+<main id="scurve-main-panel" class="hidden max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col gap-3"></main>
 
     <!-- PESTAÑA 1: DIAGRAMA GANTT CON DESGLOSE POD -->
     <main id="gantt-main-panel" class="max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col min-h-[500px]">
@@ -525,4 +530,66 @@
     <script src="js/reports.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/app.js"></script>
+<!-- MODAL: CONTROL DE METRADOS POR OTM -->
+<div id="metrados-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-300 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="bg-industrial-900 text-white px-4 py-3 flex items-center justify-between">
+            <div>
+                <h3 id="metrados-modal-title" class="text-sm font-bold uppercase tracking-wide">Control de Metrados</h3>
+                <p id="metrados-modal-subtitle" class="text-[11px] text-slate-300"></p>
+            </div>
+            <button type="button" onclick="closeMetradosModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-4 overflow-y-auto flex-1 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <div class="flex items-center gap-4 text-xs">
+                    <div>
+                        <span class="text-slate-500 block text-[10px] uppercase font-bold">Avance Ponderado OTM</span>
+                        <span id="metrados-modal-progress" class="text-xl font-extrabold text-blue-700">0.0%</span>
+                    </div>
+                    <div class="border-l pl-4">
+                        <span class="text-slate-500 block text-[10px] uppercase font-bold">HH Ganadas / Total Peso</span>
+                        <span id="metrados-modal-hh" class="text-sm font-bold text-slate-800">0 / 0 HH</span>
+                    </div>
+                </div>
+                <button type="button" onclick="addMetradoRow()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Agregar Partida
+                </button>
+            </div>
+
+            <div class="overflow-x-auto border rounded-lg">
+                <table class="w-full text-xs border-collapse min-w-[680px]">
+                    <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
+                        <tr>
+                            <th class="p-2 text-left">Partida / Descripción</th>
+                            <th class="p-2 text-center w-24">Unidad</th>
+                            <th class="p-2 text-center w-24">Total (LB0)</th>
+                            <th class="p-2 text-center w-24">Ejecutado</th>
+                            <th class="p-2 text-center w-24">Peso (HH)</th>
+                            <th class="p-2 text-center w-20">% Part.</th>
+                            <th class="p-2 text-center w-12"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="metrados-modal-tbody" class="divide-y"></tbody>
+                </table>
+            </div>
+
+            <p class="text-[11px] text-slate-500">
+                <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>
+                Si todas las partidas tienen Peso (HH) en 0, se promedia equitativamente. Si eliminas todas las partidas, la OTM vuelve a usar el <strong>% manual</strong>.
+            </p>
+        </div>
+
+        <div class="bg-slate-50 px-4 py-3 border-t flex items-center justify-end gap-2">
+            <button type="button" onclick="closeMetradosModal()" class="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold">Cancelar</button>
+            <button type="button" onclick="saveMetradosModal()" class="px-4 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar y Actualizar %
+            </button>
+        </div>
+    </div>
+</div>
+
 </body></html>
