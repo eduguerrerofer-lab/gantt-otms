@@ -1,0 +1,141 @@
+:root {
+            --color-baseline: #2563eb;       /* Azul - Programado Línea Base 0 */
+            --color-baseline-hover: #1d4ed8;
+            --color-actual: #dc2626;         /* Rojo - Avance Real */
+            --color-actual-hover: #b91c1c;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .weekend-hatch {
+            background-color: #f8fafc;
+            background-image: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 5px,
+                rgba(148, 163, 184, 0.14) 5px,
+                rgba(148, 163, 184, 0.14) 10px
+            );
+        }
+
+        .gantt-row-track {
+            min-height: 58px;
+        }
+
+        .gantt-plan-half {
+            position: absolute;
+            top: 3px;
+            height: 24px;
+            background-color: var(--color-baseline);
+            border: 1px solid var(--color-baseline-hover);
+            border-radius: 4px 4px 2px 2px;
+            opacity: 0.96;
+            z-index: 4;
+            transition: filter 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .gantt-plan-half:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+            z-index: 15;
+        }
+
+        .gantt-real-half {
+            position: absolute;
+            top: 30px;
+            height: 25px;
+            background-color: var(--color-actual);
+            border: 1px solid var(--color-actual-hover);
+            border-radius: 2px 2px 4px 4px;
+            opacity: 0.96;
+            z-index: 5;
+            user-select: none;
+            transition: filter 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .gantt-real-half:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 3px 8px rgba(220, 38, 38, 0.35);
+            z-index: 20;
+        }
+
+        .gantt-real-half.dragging {
+            opacity: 0.88;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35);
+            z-index: 30;
+            cursor: grabbing !important;
+        }
+
+        .resize-handle {
+            width: 8px;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            cursor: ew-resize;
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .resize-handle::after {
+            content: '';
+            width: 2px;
+            height: 12px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 1px;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .gantt-real-half:hover .resize-handle::after {
+            opacity: 1;
+        }
+
+        .inline-input {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            padding: 2px 4px;
+            width: 100%;
+            transition: all 0.15s;
+        }
+
+        .inline-input:hover {
+            border-color: #cbd5e1;
+            background: #ffffff;
+        }
+
+        .inline-input:focus {
+            outline: none;
+            border-color: #ea580c;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15);
+        }
+
+        .note-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 9px;
+        }
+
+        @media print {
+            @page { size: landscape; margin: 8mm; }
+            body {
+                background: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print { display: none !important; }
+            .print-full { overflow: visible !important; height: auto !important; max-height: none !important; }
+            #gantt-wrapper { border: 1px solid #94a3b8 !important; }
+        }

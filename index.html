@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gantt Pro OTMs - Control Diario y POD</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="js/config.js"></script>
+
+    
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/tailwind.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Datos Embebidos Limpios y Normalizados -->
+    
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Barra Superior Corporativa -->
+    <header class="bg-industrial-900 text-white shadow-md border-b border-industrial-700 sticky top-0 z-30">
+        <div class="max-w-[1920px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-orange-600 flex items-center justify-center shadow-inner text-white font-bold text-lg">
+                    <i class="fa-solid fa-helmet-safety"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <input id="project-title-input" type="text" value="PROYECTO MISCELÁNEOS PLANTA CONCENTRADORA - MANTENIMIENTO" onchange="updateProjectTitle(this.value)" class="bg-transparent font-bold text-base sm:text-lg tracking-tight text-white border-b border-transparent hover:border-slate-500 focus:border-orange-500 focus:outline-none px-1 w-full sm:w-[480px]" title="Haz clic para editar el nombre del proyecto">
+                        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            <i class="fa-solid fa-cloud-check mr-1"></i> Guardado Auto
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 px-1">Control Diario POD &amp; Diagrama Gantt • EVM (SPI / CPI) por OTM</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 no-print">
+                <button onclick="openNonWorkingModal()" class="px-3 py-2 rounded-lg bg-industrial-800 hover:bg-industrial-700 text-slate-200 text-xs sm:text-sm font-medium border border-industrial-600 transition flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-xmark text-amber-400"></i>
+                    <span>Días No Laborables</span>
+                </button>
+                <button onclick="openSupervisorModal()" class="px-3 py-2 rounded-lg bg-industrial-800 hover:bg-industrial-700 text-slate-200 text-xs sm:text-sm font-medium border border-industrial-600 transition flex items-center gap-2">
+                    <i class="fa-solid fa-user-gear text-orange-400"></i>
+                    <span>Supervisores</span>
+                </button>
+                <div class="h-6 w-px bg-industrial-700 mx-1 hidden sm:block"></div>
+                <button onclick="exportCSV()" class="px-3 py-2 rounded-lg bg-industrial-800 hover:bg-industrial-700 text-slate-200 text-xs sm:text-sm font-medium border border-industrial-600 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-excel text-emerald-400"></i>
+                    <span class="hidden md:inline">Excel (CSV)</span>
+                </button>
+                <button onclick="exportJSON()" class="px-3 py-2 rounded-lg bg-industrial-800 hover:bg-industrial-700 text-slate-200 text-xs sm:text-sm font-medium border border-industrial-600 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download text-sky-400"></i>
+                    <span class="hidden md:inline">Respaldo</span>
+                </button>
+                <label class="px-3 py-2 rounded-lg bg-industrial-800 hover:bg-industrial-700 text-slate-200 text-xs sm:text-sm font-medium border border-industrial-600 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-upload text-amber-400"></i>
+                    <span class="hidden md:inline">Importar</span>
+                    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)">
+                </label>
+                <button onclick="window.print()" class="px-3 py-2 rounded-lg bg-industrial-800 hover:bg-industrial-700 text-slate-200 text-xs sm:text-sm font-medium border border-industrial-600 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print text-slate-300"></i>
+                    <span class="hidden lg:inline">PDF</span>
+                </button>
+                <button onclick="downloadSelfHTML()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-code"></i>
+                    <span>Descargar HTML</span>
+                </button>
+                <button onclick="openOtmModal()" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 ml-1">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Agregar OTM</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ÚNICA BARRA DE FILTROS GLOBAL (Sincronizada en Gantt, Histograma y Control Diario) -->
+    <section class="max-w-[1920px] w-full mx-auto px-4 pt-3 no-print">
+        <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <!-- Escala de Tiempo -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                    <i class="fa-regular fa-calendar text-slate-500 text-xs"></i>
+                    <label for="timeline-start" class="text-xs font-semibold text-slate-600">Inicio:</label>
+                    <input type="date" id="timeline-start" onchange="updateTimelineConfig()" class="text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded px-2 py-0.5 focus:outline-none focus:border-orange-500">
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                    <i class="fa-solid fa-arrows-left-right text-slate-500 text-xs"></i>
+                    <label for="timeline-weeks" class="text-xs font-semibold text-slate-600">Horizonte:</label>
+                    <select id="timeline-weeks" onchange="updateTimelineConfig()" class="text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded px-2 py-0.5 focus:outline-none focus:border-orange-500">
+                        <option value="1">1 Semana</option>
+                        <option value="2">2 Semanas</option>
+                        <option value="3">3 Semanas</option>
+                        <option value="4">4 Semanas</option>
+                        <option value="6">6 Semanas</option>
+                        <option value="8">8 Semanas</option>
+                        <option value="12">12 Semanas</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-1 bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200">
+                    <span class="text-xs font-semibold text-slate-600">Zoom:</span>
+                    <button onclick="changeDayWidth(-8)" class="w-6 h-6 rounded bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-minus"></i></button>
+                    <button onclick="changeDayWidth(8)" class="w-6 h-6 rounded bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-plus"></i></button>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-indigo-50/70 px-2.5 py-1.5 rounded-lg border border-indigo-200">
+                    <i class="fa-regular fa-clock text-indigo-600 text-xs"></i>
+                    <label for="hours-per-day" class="text-xs font-semibold text-indigo-900">Jornada:</label>
+                    <select id="hours-per-day" onchange="updateHoursPerDay()" class="text-xs font-bold text-indigo-900 bg-white border border-indigo-300 rounded px-1.5 py-0.5 focus:outline-none">
+                        <option value="8">8 h/d</option>
+                        <option value="9">9 h/d</option>
+                        <option value="9.5">9.5 h/d</option>
+                        <option value="10">10 h/d</option>
+                        <option value="12">12 h/d</option>
+                    </select>
+                </div>
+
+                <button onclick="fitTimelineToTasks()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium border border-slate-300 transition">
+                    <i class="fa-solid fa-compress mr-1"></i> Auto-ajustar
+                </button>
+            </div>
+
+            <!-- Filtros Globales Sincronizados -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="filter-search" oninput="renderApp()" placeholder="Buscar OTM, actividad, área o sup..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-orange-500 w-52">
+                </div>
+
+                <select id="filter-supervisor" onchange="renderApp()" class="py-1.5 px-2.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:border-orange-500"><option value="ALL">Todos los Supervisores</option><option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option></select>
+
+                <select id="filter-status" onchange="renderApp()" class="py-1.5 px-2.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:border-orange-500">
+                    <option value="ALL">Todos los Estados</option>
+                    <option value="Programado">Programado</option>
+                    <option value="En Ejecución">En Ejecución</option>
+                    <option value="Completado">Completado</option>
+                    <option value="Retrasado">Retrasado</option>
+                </select>
+
+                <!-- NUEVO: Filtro por Semana en función del Inicio y Horizonte -->
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1" title="Filtrar OTMs que se ejecutan o están programadas dentro de una semana específica del horizonte">
+                    <i class="fa-solid fa-calendar-week text-amber-600 text-xs"></i>
+                    <label for="filter-week" class="text-[11px] font-bold text-amber-900">Semana:</label>
+                    <select id="filter-week" onchange="renderApp()" class="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"><option value="ALL">Todas las semanas</option><option value="W1">Sem 1 (21 Dic - 27 Dic)</option></select>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-sky-50 border border-sky-300 rounded-lg px-2 py-1" title="Filtrar por día exacto (aplica al Gantt y es la fecha por defecto en Control Diario)">
+                    <i class="fa-solid fa-calendar-day text-sky-600 text-xs"></i>
+                    <label for="filter-day" class="text-[11px] font-bold text-sky-900">Día:</label>
+                    <input type="date" id="filter-day" onchange="renderApp()" class="text-xs text-slate-800 font-semibold focus:outline-none bg-transparent">
+                    <button type="button" id="clear-day-btn" onclick="clearDayFilter()" class="text-slate-400 hover:text-rose-600 text-xs px-0.5" title="Quitar filtro de día">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <select id="filter-sort" onchange="renderApp()" class="py-1.5 px-2.5 text-xs border border-slate-300 rounded-lg bg-white text-slate-700 font-medium focus:outline-none focus:border-orange-500">
+                    <option value="DEFAULT">Orden: Por defecto</option>
+                    <option value="OTM_ASC">OTM: Ascendente</option>
+                    <option value="OTM_DESC">OTM: Descendente</option>
+                </select>
+
+                <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-300 rounded-lg px-2 py-1" title="Visibilidad de barras en el Gantt">
+                    <i class="fa-solid fa-layer-group text-slate-600 text-xs"></i>
+                    <select id="filter-gantt-bars" onchange="renderApp()" class="text-xs font-semibold text-slate-700 bg-transparent focus:outline-none">
+                        <option value="BOTH" selected="">Ambas (Programado + Real)</option>
+                        <option value="PLANNED">Solo Programado (Azul)</option>
+                        <option value="ACTUAL">Solo Real (Rojo)</option>
+                    </select>
+                </div>
+
+                <button onclick="resetFilters()" class="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 rounded-lg transition flex items-center gap-1" title="Limpiar todos los filtros">
+                    <i class="fa-solid fa-filter-circle-xmark"></i>
+                    <span>Limpiar</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Banner de Filtro de Día Activo -->
+    <div id="day-filter-banner" class="max-w-[1920px] w-full mx-auto px-4 pt-2 no-print">
+        <div class="bg-sky-50 border border-sky-200 text-sky-900 rounded-lg px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-calendar-day text-sky-600"></i>
+                <span>Filtro diario activo: <strong id="day-banner-label">23 Dic 2026 (2026-12-23)</strong> • Personal asignado en el día: <strong id="day-banner-total-hh" class="text-sky-700">53 pers.</strong></span>
+            </div>
+            <button onclick="clearDayFilter()" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">
+                Mostrar todos los días
+            </button>
+        </div>
+    </div>
+
+    <!-- Leyenda Rápida -->
+    <div class="max-w-[1920px] w-full mx-auto px-4 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-4">
+            <span class="font-semibold text-slate-700">Leyenda de Barras:</span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-3 rounded-sm bg-blue-600 border border-blue-700 inline-block"></span> <strong>Azul = Programado (LB0)</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-3 rounded-sm bg-red-600 border border-red-700 inline-block"></span> <strong>Rojo = Avance Real</strong></span>
+            <span class="hidden sm:inline text-slate-300">|</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm weekend-hatch border border-slate-300 inline-block"></span> No Laborable / Feriado</span>
+            <span class="flex items-center gap-1.5"><span class="w-0.5 h-3.5 bg-orange-500 inline-block"></span> Hoy</span>
+        </div>
+        <div class="text-[11px] text-slate-500 italic no-print">
+            <i class="fa-solid fa-chevron-right text-orange-500 mr-1"></i> Haz clic en la flecha junto a cada OTM para desplegar sus actividades diarias (POD).
+        </div>
+    </div>
+
+    <!-- Navegación Principal por Pestañas -->
+    <nav id="project-main-tabs" class="max-w-[1920px] w-full mx-auto px-4 pt-3 no-print" aria-label="Vistas del proyecto">
+        <div class="flex gap-2 border-b border-slate-300">
+            <button id="tab-gantt" type="button" onclick="switchProjectTab('gantt')" class="px-4 py-2.5 rounded-t-lg text-sm font-bold border-b-2 border-blue-700 text-blue-800 bg-white shadow-sm" aria-selected="true">
+                <i class="fa-solid fa-chart-gantt mr-2"></i>Diagrama Gantt &amp; POD
+            </button>
+        </div>
+    </nav>
+
+    <!-- Histograma de Personal y Camión Grúa (Visible en pestaña Gantt) -->
+    <section id="gantt-support-panel" class="max-w-[1920px] w-full mx-auto px-4 pt-2.5 no-print">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <button type="button" onclick="toggleHistogramTab()" class="w-full px-4 py-2.5 bg-industrial-900 text-white flex flex-wrap items-center justify-between gap-2 hover:bg-industrial-800 transition">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-chart-column text-orange-400"></i>
+                    <span class="text-xs sm:text-sm font-bold tracking-tight">Histograma de Personal y Camión Grúa (Control de Capacidad)</span>
+                    <span id="histogram-overload-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white animate-pulse">Alarma: 4 día(s) exceden capacidad</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-300">
+                    <span>Clic para desplegar / ocultar</span>
+                    <i id="histogram-chevron" class="fa-solid fa-chevron-down transition-transform" style="transform: rotate(0deg);"></i>
+                </div>
+            </button>
+            <div id="histogram-panel" class="p-4 space-y-4 border-t border-slate-200 bg-slate-50 hidden">
+                <div id="staffing-alarm-banner" class="bg-rose-50 border-l-4 border-rose-600 text-rose-900 p-3 rounded-r-lg text-xs flex items-start gap-2.5">
+                    <i class="fa-solid fa-bell text-rose-600 text-base mt-0.5"></i>
+                    <div id="staffing-alarm-details" class="space-y-1"><p class="font-bold">ALARMA DE DOTACIÓN EXCEDIDA:</p><ul class="list-disc pl-4"><li><strong>2026-12-21:</strong> Electricistas: 12/10</li><li><strong>2026-12-22:</strong> Mecánicos: 18/16 • Electricistas: 12/10 • Civiles: 9/7</li><li><strong>2026-12-23:</strong> Andamieros: 14/13 • Civiles: 9/7 • Camión Grúa: 2/1</li><li><strong>2026-12-24:</strong> Electricistas: 12/10 • Civiles: 8/7 • Camión Grúa: 2/1</li></ul></div>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700"><i class="fa-solid fa-sliders text-orange-600 mr-1"></i> Dotación Máxima Disponible por Día</span>
+                    </div>
+                    <div id="capacity-inputs-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
+                    <label class="text-[11px] font-bold mb-1">Mecánicos</label>
+                    <input type="number" min="0" value="16" onchange="updateResourceCapacity('mec', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
+                </div>
+                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
+                    <label class="text-[11px] font-bold mb-1">Soldadores</label>
+                    <input type="number" min="0" value="3" onchange="updateResourceCapacity('sol', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
+                </div>
+                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
+                    <label class="text-[11px] font-bold mb-1">Riggers</label>
+                    <input type="number" min="0" value="1" onchange="updateResourceCapacity('vig', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
+                </div>
+                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
+                    <label class="text-[11px] font-bold mb-1">Andamieros</label>
+                    <input type="number" min="0" value="13" onchange="updateResourceCapacity('and', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
+                </div>
+                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
+                    <label class="text-[11px] font-bold mb-1">Electricistas</label>
+                    <input type="number" min="0" value="10" onchange="updateResourceCapacity('ele', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
+                </div>
+                <div class="bg-slate-50 border-slate-200 p-2 rounded-lg border flex flex-col items-center">
+                    <label class="text-[11px] font-bold mb-1">Civiles</label>
+                    <input type="number" min="0" value="7" onchange="updateResourceCapacity('civ', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
+                </div>
+                <div class="bg-amber-50 border-amber-300 p-2 rounded-lg border flex flex-col items-center">
+                    <label class="text-[11px] font-bold mb-1">Camión Grúa</label>
+                    <input type="number" min="0" value="1" onchange="updateResourceCapacity('grua', this.value)" class="w-16 px-2 py-1 text-center text-xs font-extrabold border rounded bg-white">
+                </div></div>
+                </div>
+                <div id="histogram-chart-container" class="bg-white p-3.5 rounded-xl border border-slate-200 overflow-x-auto">
+                <div class="flex items-end gap-2 h-36 pt-4 pb-1 border-b border-slate-300 px-2">
+                    
+                        <div onclick="toggleDayFromHeader('2026-12-21')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
+                            <span class="text-[10px] font-bold text-rose-600">33p</span>
+                            <div class="w-8 rounded-t bg-rose-600" style="height:62%"></div>
+                            <span class="text-[9px] font-mono mt-1">12-21</span>
+                        </div>
+                        <div onclick="toggleDayFromHeader('2026-12-22')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
+                            <span class="text-[10px] font-bold text-rose-600">53p</span>
+                            <div class="w-8 rounded-t bg-rose-600" style="height:100%"></div>
+                            <span class="text-[9px] font-mono mt-1">12-22</span>
+                        </div>
+                        <div onclick="toggleDayFromHeader('2026-12-23')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
+                            <span class="text-[10px] font-bold text-rose-600">51p</span>
+                            <div class="w-8 rounded-t bg-rose-600" style="height:96%"></div>
+                            <span class="text-[9px] font-mono mt-1">12-23</span>
+                        </div>
+                        <div onclick="toggleDayFromHeader('2026-12-24')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
+                            <span class="text-[10px] font-bold text-rose-600">41p</span>
+                            <div class="w-8 rounded-t bg-rose-600" style="height:77%"></div>
+                            <span class="text-[9px] font-mono mt-1">12-24</span>
+                        </div>
+                        <div onclick="toggleDayFromHeader('2026-12-25')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
+                            <span class="text-[10px] font-bold text-slate-700">0p</span>
+                            <div class="w-8 rounded-t bg-blue-600" style="height:0%"></div>
+                            <span class="text-[9px] font-mono mt-1">12-25</span>
+                        </div>
+                        <div onclick="toggleDayFromHeader('2026-12-26')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
+                            <span class="text-[10px] font-bold text-slate-700">0p</span>
+                            <div class="w-8 rounded-t bg-blue-600" style="height:0%"></div>
+                            <span class="text-[9px] font-mono mt-1">12-26</span>
+                        </div>
+                        <div onclick="toggleDayFromHeader('2026-12-27')" class="w-14 flex flex-col items-center justify-end h-full cursor-pointer">
+                            <span class="text-[10px] font-bold text-slate-700">0p</span>
+                            <div class="w-8 rounded-t bg-blue-600" style="height:0%"></div>
+                            <span class="text-[9px] font-mono mt-1">12-27</span>
+                        </div>
+                </div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PESTAÑA 1: DIAGRAMA GANTT CON DESGLOSE POD -->
+    <main id="gantt-main-panel" class="max-w-[1920px] w-full mx-auto px-4 py-3 flex-1 flex flex-col min-h-[500px]">
+        <div id="gantt-wrapper" class="bg-white rounded-xl shadow-md border border-slate-300 flex-1 overflow-auto relative print-full">
+            <div id="gantt-root" class="min-w-max">
+                <div class="sticky top-0 z-20 flex bg-industrial-900 text-white border-b-2 border-slate-400">
+                    <div class="sticky left-0 z-30 bg-industrial-900 flex items-stretch border-r-2 border-slate-400 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.08)]">
+                        <div class="w-28 px-2 py-2 flex items-center text-[11px] font-bold uppercase text-slate-300 border-r border-industrial-700">OTM / POD</div>
+                        <div class="w-56 px-2.5 py-2 flex items-center text-[11px] font-bold uppercase text-slate-300 border-r border-industrial-700">Actividad / Área</div>
+                        <div class="w-36 px-2.5 py-2 flex items-center text-[11px] font-bold uppercase text-slate-300 border-r border-industrial-700">Supervisor</div>
+                        <div class="w-36 px-2.5 py-2 flex items-center text-[11px] font-bold uppercase text-amber-300">Sup. Seguridad</div>
+                    </div>
+                    <div class="flex flex-col shrink-0 border-r-2 border-slate-400" style="width: 756px;">
+                        <div class="flex bg-industrial-800 border-b border-industrial-700 px-2 py-1 text-[11px] font-bold text-orange-300">
+                            Cronograma Diario (21 Dic - 27 Dic)
+                        </div>
+                        <div class="flex bg-industrial-900">
+                            <div onclick="toggleDayFromHeader('2026-12-21')" class="border-r border-industrial-700/80 py-1 flex flex-col items-center justify-center shrink-0 cursor-pointer text-slate-200 hover:bg-industrial-700" style="width:108px;" title="2026-12-21 ">
+                                    <span class="text-[10px] opacity-80">L</span>
+                                    <span class="text-[11px] font-semibold">21</span>
+                                </div><div onclick="toggleDayFromHeader('2026-12-22')" class="border-r border-industrial-700/80 py-1 flex flex-col items-center justify-center shrink-0 cursor-pointer text-slate-200 hover:bg-industrial-700" style="width:108px;" title="2026-12-22 ">
+                                    <span class="text-[10px] opacity-80">M</span>
+                                    <span class="text-[11px] font-semibold">22</span>
+                                </div><div onclick="toggleDayFromHeader('2026-12-23')" class="border-r border-industrial-700/80 py-1 flex flex-col items-center justify-center shrink-0 cursor-pointer bg-sky-600 text-white font-bold" style="width:108px;" title="2026-12-23 ">
+                                    <span class="text-[10px] opacity-80">X</span>
+                                    <span class="text-[11px] font-semibold">23</span>
+                                </div><div onclick="toggleDayFromHeader('2026-12-24')" class="border-r border-industrial-700/80 py-1 flex flex-col items-center justify-center shrink-0 cursor-pointer text-slate-200 hover:bg-industrial-700" style="width:108px;" title="2026-12-24 ">
+                                    <span class="text-[10px] opacity-80">J</span>
+                                    <span class="text-[11px] font-semibold">24</span>
+                                </div><div onclick="toggleDayFromHeader('2026-12-25')" class="border-r border-industrial-700/80 py-1 flex flex-col items-center justify-center shrink-0 cursor-pointer bg-amber-950 text-amber-300" style="width:108px;" title="2026-12-25 Feriado: NAVIDAD">
+                                    <span class="text-[10px] opacity-80">V</span>
+                                    <span class="text-[11px] font-semibold">25</span>
+                                </div><div onclick="toggleDayFromHeader('2026-12-26')" class="border-r border-industrial-700/80 py-1 flex flex-col items-center justify-center shrink-0 cursor-pointer bg-industrial-950 text-slate-400" style="width:108px;" title="2026-12-26 Sábado no laborable">
+                                    <span class="text-[10px] opacity-80">S</span>
+                                    <span class="text-[11px] font-semibold">26</span>
+                                </div><div onclick="toggleDayFromHeader('2026-12-27')" class="border-r border-industrial-700/80 py-1 flex flex-col items-center justify-center shrink-0 cursor-pointer bg-industrial-950 text-slate-400" style="width:108px;" title="2026-12-27 Domingo no laborable">
+                                    <span class="text-[10px] opacity-80">D</span>
+                                    <span class="text-[11px] font-semibold">27</span>
+                                </div>
+                        </div>
+                    </div>
+                    <div class="bg-industrial-900 flex items-stretch shrink-0">
+                        <div class="w-[300px] px-1.5 py-1 flex flex-col justify-center border-r border-industrial-700">
+                            <div class="text-[10px] font-bold uppercase text-center text-orange-400 border-b border-industrial-700 pb-0.5 mb-0.5">Personal 12-23</div>
+                            <div class="grid grid-cols-8 text-[9px] font-bold text-slate-300 text-center">
+                                <span>MEC</span><span>SOL</span><span>RIG</span><span>AND</span><span>ELE</span><span>CIV</span><span class="text-amber-300">GRÚA</span><span class="text-orange-300">TOT</span>
+                            </div>
+                        </div>
+                        <div class="w-16 px-1 py-2 flex items-center justify-center text-[10px] font-bold uppercase text-sky-300 border-r border-industrial-700 bg-sky-950/50">Prog %</div>
+                        <div class="w-14 px-1 py-2 flex items-center justify-center text-[10px] font-bold uppercase text-slate-300 border-r border-industrial-700">Real %</div>
+                        <div class="w-16 px-1 py-2 flex items-center justify-center text-[10px] font-bold uppercase text-sky-300 border-r border-industrial-700 bg-sky-950/50">SPI</div>
+                        <div class="w-[190px] px-1 py-1 flex flex-col justify-center border-r border-industrial-700 bg-indigo-950/50">
+                            <div class="text-[10px] font-bold uppercase text-center text-indigo-300 border-b border-indigo-800 pb-0.5 mb-0.5">HH &amp; CPI</div>
+                            <div class="grid grid-cols-3 text-[9px] font-bold text-center"><span>BAC</span><span>AC</span><span class="text-amber-300">CPI</span></div>
+                        </div>
+                        <div class="w-28 px-2 py-2 flex items-center justify-center text-[10px] font-bold uppercase text-slate-300 border-r border-industrial-700">Estado</div>
+                        <div class="w-20 px-1 py-2 flex items-center justify-center text-[10px] font-bold uppercase text-slate-300 no-print">Acción</div>
+                    </div>
+                </div>
+            
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-101">
+                        <div class="sticky left-0 z-10 bg-white group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-101')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0112" onchange="inlineUpdateTask('otm-101', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="TENDIDO DE CABLE ELÉCTRICO REDUNDANTE PARA VARIADORES DE FAJA CV008 C1" onchange="inlineUpdateTask('otm-101', 'description', this.value)" title="TENDIDO DE CABLE ELÉCTRICO REDUNDANTE PARA VARIADORES DE FAJA CV008 C1" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="FAJA CV008 C1" onchange="inlineUpdateTask('otm-101', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#0284c7"></span>
+                                <select onchange="inlineUpdateTask('otm-101', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077" selected="">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="-" onchange="inlineUpdateTask('otm-101', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-white" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-101', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-101', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-101', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-101', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-101', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-101', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-101', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:218px; width:104px;" onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0112 | 1 día(s) | PV: 100%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0112 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-white flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">3</span><span onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-101', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">3</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">100%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="100" onchange="inlineUpdateProgress('otm-101', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(100%) / Prog(100%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-emerald-50 text-emerald-700 border-emerald-300">1.00</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="2031" onchange="inlineUpdateBudgetedHH('otm-101', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="2710" onchange="inlineUpdateActualHH('otm-101', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="CPI = EV(2031) / AC(2710)" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.75</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-101', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-emerald-50 text-emerald-700 border-emerald-300">
+                                    <option value="Programado">Programado</option><option value="En Ejecución">En Ejecución</option><option value="Completado" selected="">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-101')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-101')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-101')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-102">
+                        <div class="sticky left-0 z-10 bg-slate-50/70 group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-102')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0075" onchange="inlineUpdateTask('otm-102', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="MANTTO GEOMEMBRANA(CONTENCIÓN) GRIFO C1" onchange="inlineUpdateTask('otm-102', 'description', this.value)" title="MANTTO GEOMEMBRANA(CONTENCIÓN) GRIFO C1" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="Grifo C1 EXTRUSORA" onchange="inlineUpdateTask('otm-102', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#ea580c"></span>
+                                <select onchange="inlineUpdateTask('otm-102', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799" selected="">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="" onchange="inlineUpdateTask('otm-102', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-slate-50/70" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-102', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-102', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-102', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-102', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-102', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-102', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-102', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:110px; width:212px;" onclick="openDailyMatrixModal('otm-102', '2026-12-22', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0075 | 2 día(s) | PV: 100%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0075 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-slate-50/70 flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-102', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">2</span><span onclick="openDailyMatrixModal('otm-102', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-102', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-102', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-102', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-102', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-102', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-102', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">2</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">100%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="100" onchange="inlineUpdateProgress('otm-102', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(100%) / Prog(100%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-emerald-50 text-emerald-700 border-emerald-300">1.00</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="204" onchange="inlineUpdateBudgetedHH('otm-102', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="249" onchange="inlineUpdateActualHH('otm-102', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="CPI = EV(204) / AC(249)" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.82</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-102', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-emerald-50 text-emerald-700 border-emerald-300">
+                                    <option value="Programado">Programado</option><option value="En Ejecución">En Ejecución</option><option value="Completado" selected="">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-102')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-102')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-102')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1796794642636">
+                        <div class="sticky left-0 z-10 bg-white group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1796794642636')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0115" onchange="inlineUpdateTask('otm-1796794642636', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="FABRICACION ESTACIÓN DE BOMBEO C1 A ENLOZADA" onchange="inlineUpdateTask('otm-1796794642636', 'description', this.value)" title="FABRICACION ESTACIÓN DE BOMBEO C1 A ENLOZADA" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="Canal C6x8 C1 A ENLOZADA" onchange="inlineUpdateTask('otm-1796794642636', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#4f46e5"></span>
+                                <select onchange="inlineUpdateTask('otm-1796794642636', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988" selected="">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="" onchange="inlineUpdateTask('otm-1796794642636', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-white" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1796794642636', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794642636', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794642636', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794642636', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794642636', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794642636', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:2px; width:428px;" onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-21', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0115 | 4 día(s) | PV: 38%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0115 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-white flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">4</span><span onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">4</span><span onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">1</span>
+                                <button onclick="openDailyMatrixModal('otm-1796794642636', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">9</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">38%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="0" onchange="inlineUpdateProgress('otm-1796794642636', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(0%) / Prog(38%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.00</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="4469" onchange="inlineUpdateBudgetedHH('otm-1796794642636', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="0" onchange="inlineUpdateActualHH('otm-1796794642636', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="EV: 0 | AC: 0" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-slate-100 text-slate-500 border-slate-200">-</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1796794642636', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-blue-50 text-blue-700 border-blue-300">
+                                    <option value="Programado" selected="">Programado</option><option value="En Ejecución">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1796794642636')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1796794642636')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1796794642636')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1796794717196">
+                        <div class="sticky left-0 z-10 bg-slate-50/70 group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1796794717196')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0067" onchange="inlineUpdateTask('otm-1796794717196', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="LEVANTAMIENTO DE PUNCH LIST NUEVA ENSAMBLADORA DE CATODOS" onchange="inlineUpdateTask('otm-1796794717196', 'description', this.value)" title="LEVANTAMIENTO DE PUNCH LIST NUEVA ENSAMBLADORA DE CATODOS" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="ENSAMBLADORA - COBERTURA LATERAL" onchange="inlineUpdateTask('otm-1796794717196', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#0d9488"></span>
+                                <select onchange="inlineUpdateTask('otm-1796794717196', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940" selected="">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="" onchange="inlineUpdateTask('otm-1796794717196', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-slate-50/70" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1796794717196', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794717196', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794717196', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794717196', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794717196', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796794717196', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:2px; width:428px;" onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-21', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0067 | 4 día(s) | PV: 79%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0067 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-slate-50/70 flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">3</span><span onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">1</span><span onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">4</span><span onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-1796794717196', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">8</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">79%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="75" onchange="inlineUpdateProgress('otm-1796794717196', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(75%) / Prog(79%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-amber-50 text-amber-800 border-amber-300">0.95</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="501" onchange="inlineUpdateBudgetedHH('otm-1796794717196', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="477.5" onchange="inlineUpdateActualHH('otm-1796794717196', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="CPI = EV(375.8) / AC(477.5)" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.79</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1796794717196', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-amber-50 text-amber-700 border-amber-300">
+                                    <option value="Programado">Programado</option><option value="En Ejecución" selected="">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1796794717196')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1796794717196')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1796794717196')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1796823282199">
+                        <div class="sticky left-0 z-10 bg-white group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1796823282199')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0116" onchange="inlineUpdateTask('otm-1796823282199', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="EVALUACIÓN &amp; REPARACIÓN DE TECHO DE TRUCKSHOP (MINA)" onchange="inlineUpdateTask('otm-1796823282199', 'description', this.value)" title="EVALUACIÓN &amp; REPARACIÓN DE TECHO DE TRUCKSHOP (MINA)" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="OBSERV. TALLER CAMIONES TRUCKSHOP" onchange="inlineUpdateTask('otm-1796823282199', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#7c3aed"></span>
+                                <select onchange="inlineUpdateTask('otm-1796823282199', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379" selected="">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="" onchange="inlineUpdateTask('otm-1796823282199', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-white" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1796823282199', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796823282199', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796823282199', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796823282199', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796823282199', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796823282199', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:218px; width:212px;" onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0116 | 2 día(s) | PV: 67%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0116 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-white flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">3</span><span onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-1796823282199', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">3</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">67%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="90" onchange="inlineUpdateProgress('otm-1796823282199', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(90%) / Prog(67%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-emerald-50 text-emerald-700 border-emerald-300">1.35</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="3038" onchange="inlineUpdateBudgetedHH('otm-1796823282199', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="3961.5" onchange="inlineUpdateActualHH('otm-1796823282199', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="CPI = EV(2734.2) / AC(3961.5)" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.69</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1796823282199', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-amber-50 text-amber-700 border-amber-300">
+                                    <option value="Programado">Programado</option><option value="En Ejecución" selected="">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1796823282199')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1796823282199')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1796823282199')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1796918085070">
+                        <div class="sticky left-0 z-10 bg-slate-50/70 group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1796918085070')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0068" onchange="inlineUpdateTask('otm-1796918085070', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="MONTAJE DE LINEAS DIESEL, CONEXIONADO DE GRUPO ELECTROGENO" onchange="inlineUpdateTask('otm-1796918085070', 'description', this.value)" title="MONTAJE DE LINEAS DIESEL, CONEXIONADO DE GRUPO ELECTROGENO" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="Sacos de Arena / YUGO" onchange="inlineUpdateTask('otm-1796918085070', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#ea580c"></span>
+                                <select onchange="inlineUpdateTask('otm-1796918085070', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799" selected="">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="-" onchange="inlineUpdateTask('otm-1796918085070', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-slate-50/70" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1796918085070', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918085070', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918085070', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918085070', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918085070', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918085070', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:2px; width:320px;" onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-21', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0068 | 3 día(s) | PV: 100%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0068 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-slate-50/70 flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">4</span><span onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">3</span><span onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-1796918085070', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">7</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">100%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="50" onchange="inlineUpdateProgress('otm-1796918085070', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(50%) / Prog(100%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.50</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="1197.2" onchange="inlineUpdateBudgetedHH('otm-1796918085070', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="1314" onchange="inlineUpdateActualHH('otm-1796918085070', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="CPI = EV(598.6) / AC(1314)" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.46</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1796918085070', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-amber-50 text-amber-700 border-amber-300">
+                                    <option value="Programado">Programado</option><option value="En Ejecución" selected="">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1796918085070')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1796918085070')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1796918085070')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1796918113214">
+                        <div class="sticky left-0 z-10 bg-white group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1796918113214')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0099" onchange="inlineUpdateTask('otm-1796918113214', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="AIT12435224: MANTTO 24 PUERTAS ENRROLLABLES ALMACENES 1/2/3 GSC" onchange="inlineUpdateTask('otm-1796918113214', 'description', this.value)" title="AIT12435224: MANTTO 24 PUERTAS ENRROLLABLES ALMACENES 1/2/3 GSC" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="Puertas Enrrollables / JHONY COILA" onchange="inlineUpdateTask('otm-1796918113214', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#0284c7"></span>
+                                <select onchange="inlineUpdateTask('otm-1796918113214', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077" selected="">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="" onchange="inlineUpdateTask('otm-1796918113214', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-white" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1796918113214', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918113214', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918113214', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918113214', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918113214', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1796918113214', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:2px; width:428px;" onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-21', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0099 | 4 día(s) | PV: 46%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0099 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-white flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">3</span><span onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">6</span><span onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">4</span><span onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-1796918113214', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">13</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">46%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="20" onchange="inlineUpdateProgress('otm-1796918113214', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(20%) / Prog(46%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.43</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="4375" onchange="inlineUpdateBudgetedHH('otm-1796918113214', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="91" onchange="inlineUpdateActualHH('otm-1796918113214', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="CPI = EV(875) / AC(91)" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-emerald-50 text-emerald-700 border-emerald-300">9.62</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1796918113214', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-amber-50 text-amber-700 border-amber-300">
+                                    <option value="Programado">Programado</option><option value="En Ejecución" selected="">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1796918113214')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1796918113214')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1796918113214')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1797535965971">
+                        <div class="sticky left-0 z-10 bg-slate-50/70 group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1797535965971')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0016" onchange="inlineUpdateTask('otm-1797535965971', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="TRASLADO DE MATERIALES PROYECTO NEW BOOSTER STATION" onchange="inlineUpdateTask('otm-1797535965971', 'description', this.value)" title="TRASLADO DE MATERIALES PROYECTO NEW BOOSTER STATION" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="CAMION GRUA HM" onchange="inlineUpdateTask('otm-1797535965971', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#4f46e5"></span>
+                                <select onchange="inlineUpdateTask('otm-1797535965971', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988" selected="">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="-" onchange="inlineUpdateTask('otm-1797535965971', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-slate-50/70" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1797535965971', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797535965971', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797535965971', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797535965971', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797535965971', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797535965971', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:110px; width:320px;" onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-22', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0016 | 3 día(s) | PV: 75%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0016 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-slate-50/70 flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">1</span><span onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">1</span>
+                                <button onclick="openDailyMatrixModal('otm-1797535965971', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">2</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">75%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="50" onchange="inlineUpdateProgress('otm-1797535965971', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(50%) / Prog(75%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.67</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="1253" onchange="inlineUpdateBudgetedHH('otm-1797535965971', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="701.5" onchange="inlineUpdateActualHH('otm-1797535965971', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="CPI = EV(626.5) / AC(701.5)" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.89</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1797535965971', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-amber-50 text-amber-700 border-amber-300">
+                                    <option value="Programado">Programado</option><option value="En Ejecución" selected="">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1797535965971')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1797535965971')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1797535965971')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1797863741208">
+                        <div class="sticky left-0 z-10 bg-white group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1797863741208')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0122" onchange="inlineUpdateTask('otm-1797863741208', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="CUADRILLA DESCARGA DE TUBERÍAS Y MATERIALES" onchange="inlineUpdateTask('otm-1797863741208', 'description', this.value)" title="CUADRILLA DESCARGA DE TUBERÍAS Y MATERIALES" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="PTAR Enlozada CAMION GRUA" onchange="inlineUpdateTask('otm-1797863741208', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#ea580c"></span>
+                                <select onchange="inlineUpdateTask('otm-1797863741208', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799" selected="">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="" onchange="inlineUpdateTask('otm-1797863741208', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-white" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1797863741208', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797863741208', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797863741208', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797863741208', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797863741208', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797863741208', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:110px; width:320px;" onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-22', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0122 | 3 día(s) | PV: 67%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0122 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-white flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">2</span><span onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-1797863741208', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">2</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">67%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="0" onchange="inlineUpdateProgress('otm-1797863741208', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(0%) / Prog(67%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.00</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="0" onchange="inlineUpdateBudgetedHH('otm-1797863741208', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="0" onchange="inlineUpdateActualHH('otm-1797863741208', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="EV: 0 | AC: 0" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-slate-100 text-slate-500 border-slate-200">-</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1797863741208', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-blue-50 text-blue-700 border-blue-300">
+                                    <option value="Programado" selected="">Programado</option><option value="En Ejecución">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1797863741208')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1797863741208')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1797863741208')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1797884061664">
+                        <div class="sticky left-0 z-10 bg-slate-50/70 group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1797884061664')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0027" onchange="inlineUpdateTask('otm-1797884061664', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="SISTEMA CONTRA INCENDIO" onchange="inlineUpdateTask('otm-1797884061664', 'description', this.value)" title="SISTEMA CONTRA INCENDIO" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="CV23 HH" onchange="inlineUpdateTask('otm-1797884061664', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#0284c7"></span>
+                                <select onchange="inlineUpdateTask('otm-1797884061664', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077" selected="">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="Jefferson Escalante" onchange="inlineUpdateTask('otm-1797884061664', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-slate-50/70" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1797884061664', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797884061664', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797884061664', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797884061664', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797884061664', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797884061664', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:2px; width:320px;" onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-21', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0027 | 3 día(s) | PV: 100%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0027 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-slate-50/70 flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">2</span><span onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-1797884061664', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">2</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">100%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="0" onchange="inlineUpdateProgress('otm-1797884061664', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(0%) / Prog(100%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.00</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="0" onchange="inlineUpdateBudgetedHH('otm-1797884061664', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="0" onchange="inlineUpdateActualHH('otm-1797884061664', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="EV: 0 | AC: 0" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-slate-100 text-slate-500 border-slate-200">-</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1797884061664', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-blue-50 text-blue-700 border-blue-300">
+                                    <option value="Programado" selected="">Programado</option><option value="En Ejecución">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1797884061664')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1797884061664')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1797884061664')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="flex border-b border-slate-200 hover:bg-orange-50/20 transition-colors group gantt-row-track" data-task-id="otm-1797960748143">
+                        <div class="sticky left-0 z-10 bg-white group-hover:bg-orange-50/80 flex items-stretch border-r-2 border-slate-300 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.03)]">
+                            <div class="w-28 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1">
+                                <button type="button" onclick="toggleOtmExpand('otm-1797960748143')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Desplegar actividades diarias (POD)">
+                                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <input type="text" value="OTM-0048" onchange="inlineUpdateTask('otm-1797960748143', 'code', this.value)" class="inline-input font-mono text-[11px] font-bold text-slate-800 uppercase px-0.5">
+                            </div>
+                            <div class="w-56 px-2 py-1.5 border-r border-slate-200 flex flex-col justify-center">
+                                <input type="text" value="AIT12374665: INSTALACIÓN PANELES SOLARES - GARITA SAN JOSÉ" onchange="inlineUpdateTask('otm-1797960748143', 'description', this.value)" title="AIT12374665: INSTALACIÓN PANELES SOLARES - GARITA SAN JOSÉ" class="inline-input text-xs font-medium text-slate-800 truncate">
+                                <input type="text" value="Pruebas" onchange="inlineUpdateTask('otm-1797960748143', 'area', this.value)" placeholder="Área/Zona..." class="inline-input text-[10px] text-slate-500 truncate mt-0.5">
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 border-r border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#0284c7"></span>
+                                <select onchange="inlineUpdateTask('otm-1797960748143', 'supervisorId', this.value)" class="inline-input text-xs text-slate-700 font-medium truncate">
+                                    <option value="sup-1796794556077" selected="">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option>
+                                </select>
+                            </div>
+                            <div class="w-36 px-1.5 py-1.5 flex items-center">
+                                <input type="text" value="-" onchange="inlineUpdateTask('otm-1797960748143', 'safetySupervisor', this.value)" placeholder="Sup. Seguridad..." class="inline-input text-xs text-slate-700 truncate">
+                            </div>
+                        </div>
+
+                        <!-- Grilla Central con Barras Divididas: Azul (Arriba) / Rojo (Abajo) -->
+                        <div class="relative flex shrink-0 border-r-2 border-slate-300 bg-white" style="width: 756px; height: 58px;">
+                            <div ondblclick="openDailyMatrixModal('otm-1797960748143', '2026-12-21')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-21 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797960748143', '2026-12-22')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-22 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-sky-100/60" style="width:108px;" title="2026-12-23 | Doble clic para editar dotación diaria">
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-orange-500/40 pointer-events-none"></div>
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797960748143', '2026-12-24')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 " style="width:108px;" title="2026-12-24 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797960748143', '2026-12-25')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 bg-amber-100/50 weekend-hatch" style="width:108px;" title="2026-12-25 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797960748143', '2026-12-26')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-26 | Doble clic para editar dotación diaria">
+                                    
+                                </div><div ondblclick="openDailyMatrixModal('otm-1797960748143', '2026-12-27')" class="relative h-full border-r border-slate-200/80 shrink-0 cursor-pointer hover:bg-slate-100/50 weekend-hatch" style="width:108px;" title="2026-12-27 | Doble clic para editar dotación diaria">
+                                    
+                                </div>
+
+                            <div class="gantt-plan-half flex items-center px-1.5 text-white overflow-hidden cursor-pointer" style="left:218px; width:212px;" onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" title="PROGRAMADO (LB0) | OTM-0048 | 2 día(s) | PV: 50%">
+                                    <span class="text-[10px] font-bold truncate">OTM-0048 • LB0</span>
+                                </div>
+
+                            
+                        </div>
+
+                        <!-- Columnas Derechas -->
+                        <div class="bg-white flex items-stretch shrink-0">
+                            <div class="w-[300px] px-1 py-1.5 border-r border-slate-200 grid grid-cols-8 gap-0.5 items-center text-center" title="Mostrando dotación PROGRAMADA (LB0)">
+                                <span onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] font-bold text-blue-700">2</span><span onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span><span onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" class="cursor-pointer text-[11px] text-slate-300">0</span>
+                                <button onclick="openDailyMatrixModal('otm-1797960748143', '2026-12-23', 'PLANNED')" class="text-[10px] font-bold bg-blue-100 text-blue-800 border-blue-300 border rounded py-0.5" title="Programado LB0">2</button>
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">50%</div>
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
+                                <input type="number" min="0" max="100" step="5" value="0" onchange="inlineUpdateProgress('otm-1797960748143', this.value)" class="inline-input text-xs font-bold text-center">
+                            </div>
+                            <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
+                                <span title="SPI = Real(0%) / Prog(50%) | Corte: 2026-12-23" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-rose-50 text-rose-700 border-rose-300">0.00</span>
+                            </div>
+                            <div class="w-[190px] px-1 grid grid-cols-3 gap-1 items-center border-r border-slate-200 bg-indigo-50/30">
+                                <input type="number" min="0" step="0.5" value="0" onchange="inlineUpdateBudgetedHH('otm-1797960748143', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <input type="number" min="0" step="0.5" value="0" onchange="inlineUpdateActualHH('otm-1797960748143', this.value)" class="inline-input text-[11px] font-semibold bg-white text-center">
+                                <span title="EV: 0 | AC: 0" class="text-[11px] font-bold px-1 py-0.5 rounded border text-center bg-slate-100 text-slate-500 border-slate-200">-</span>
+                            </div>
+                            <div class="w-28 px-1.5 flex items-center justify-center border-r border-slate-200">
+                                <select onchange="inlineUpdateStatus('otm-1797960748143', this.value)" class="w-full text-[11px] font-semibold px-1 py-1 rounded border bg-blue-50 text-blue-700 border-blue-300">
+                                    <option value="Programado" selected="">Programado</option><option value="En Ejecución">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                            <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
+                                <button onclick="openOtmModal('otm-1797960748143')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                <button onclick="openNotesModal('otm-1797960748143')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
+                                <button onclick="askDeleteTask('otm-1797960748143')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                
+                <div class="sticky bottom-0 z-20 flex bg-industrial-900 text-white border-t-2 border-orange-500 font-bold shadow-[0_-2px_6px_rgba(0,0,0,0.12)]">
+                    <div class="sticky left-0 z-30 bg-industrial-900 flex items-stretch border-r-2 border-slate-400 shrink-0 shadow-[2px_0_5px_rgba(0,0,0,0.08)]">
+                        <div class="w-28 px-2 py-2.5 flex items-center text-[11px] uppercase text-orange-400 border-r border-industrial-700">TOTAL</div>
+                        <div class="w-56 px-2.5 py-2.5 flex items-center text-[11px] text-slate-200 border-r border-industrial-700">Suma de Personal (11 OTMs)</div>
+                        <div class="w-36 px-2.5 py-2.5 flex items-center text-[11px] text-slate-300 border-r border-industrial-700"></div>
+                        <div class="w-36 px-2.5 py-2.5 flex items-center text-[11px] text-slate-300"></div>
+                    </div>
+                    <div class="flex shrink-0 border-r-2 border-slate-400 bg-industrial-800/90" style="width: 756px;"></div>
+                    <div class="bg-industrial-900 flex items-stretch shrink-0">
+                        <div class="w-[300px] px-1 py-2 border-r border-industrial-700 grid grid-cols-8 gap-0.5 items-center text-center">
+                            <span class="text-xs font-extrabold text-white">16</span><span class="text-xs font-extrabold text-white">1</span><span class="text-xs font-extrabold text-white">1</span><span class="text-xs font-extrabold text-white">14</span><span class="text-xs font-extrabold text-white">10</span><span class="text-xs font-extrabold text-white">9</span><span class="text-xs font-extrabold text-amber-300">2</span>
+                            <span class="text-xs font-extrabold bg-orange-600 text-white border border-orange-400 rounded py-0.5" title="Total general de personal">53</span>
+                        </div>
+                        <div class="w-16 px-1 border-r border-industrial-700"></div>
+                        <div class="w-14 px-1 border-r border-industrial-700"></div>
+                        <div class="w-16 px-1 border-r border-industrial-700"></div>
+                        <div class="w-[190px] px-1 border-r border-industrial-700"></div>
+                        <div class="w-28 px-1.5 border-r border-industrial-700"></div>
+                        <div class="w-20 px-1 no-print"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: NOTAS ESTRUCTURADAS -->
+    <div id="notes-modal" class="fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-auto p-5">
+            <div class="flex justify-between items-center mb-3">
+                <h3 id="notes-modal-title" class="font-bold text-lg">Notas • OTM-0060</h3>
+                <button onclick="closeNotesModal()" class="text-slate-500 text-xl">×</button>
+            </div>
+            <div id="notes-legacy" class="text-xs bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3">Sin notas históricas.</div>
+            <div id="notes-log-list" class="space-y-2 mb-4"><p class="text-xs text-slate-500">Sin apuntes.</p></div>
+            <div class="border-t pt-3 space-y-2">
+                <input id="note-edit-id" type="hidden" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="text-xs font-semibold">Fecha<input id="note-date" type="date" class="block w-full border rounded px-2 py-2 mt-1"></label>
+                    <label class="text-xs font-semibold">Categoría
+                        <select id="note-category" class="block w-full border rounded px-2 py-2 mt-1">
+                            <option>Avance</option><option>Restricción</option><option>Seguridad/LOTO</option><option>Logística</option><option>Observación General</option>
+                        </select>
+                    </label>
+                </div>
+                <textarea id="note-text" rows="3" class="w-full border rounded-lg p-2 text-sm" placeholder="Escribe el apunte..."></textarea>
+                <div class="flex justify-end gap-2">
+                    <button onclick="resetNoteForm()" class="px-3 py-2 border rounded-lg text-sm">Limpiar</button>
+                    <button onclick="saveTaskNote()" class="px-4 py-2 bg-blue-700 text-white rounded-lg text-sm font-bold">Guardar apunte</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: AGREGAR / EDITAR OTM -->
+    <div id="otm-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="bg-industrial-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-clipboard-check text-orange-400 text-lg"></i>
+                    <h3 id="otm-modal-title" class="font-bold text-base">Nueva OTM</h3>
+                </div>
+                <button onclick="closeOtmModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="otm-form" onsubmit="saveOtmForm(event)" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="otm-edit-id" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Código OTM *</label>
+                        <input type="text" id="otm-code" required="" placeholder="Ej: OTM-1042" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono uppercase">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supervisor Asignado *</label>
+                        <select id="otm-supervisor" required="" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="sup-1796794556077">Bryan Valdivia</option><option value="sup-1796794564799">Nuria Arias</option><option value="sup-1796794569379">Jhony Coila</option><option value="sup-1796794579940">Robin Pinto</option><option value="sup-1796794585925">Edy Sucasaca</option><option value="sup-1796922546386">Juan S.</option><option value="sup-1797020274988">Alvaro Lima</option></select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supervisor de Seguridad</label>
+                        <input type="text" id="otm-safety-supervisor" placeholder="Nombre del supervisor de seguridad..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción *</label>
+                        <input type="text" id="otm-description" required="" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Área / Zona</label>
+                        <input type="text" id="otm-area" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-2">
+                        <span class="text-[11px] font-bold uppercase text-blue-900"><i class="fa-solid fa-thumbtack mr-1"></i> Programado (Azul LB0)</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="block text-[11px] font-semibold">Inicio *</label><input type="date" id="otm-planned-start" required="" class="w-full px-2 py-1 text-xs border rounded bg-white"></div>
+                            <div><label class="block text-[11px] font-semibold">Días *</label><input type="number" id="otm-planned-duration" required="" min="1" max="120" value="3" class="w-full px-2 py-1 text-xs border rounded bg-white font-semibold"></div>
+                        </div>
+                    </div>
+                    <div class="bg-red-50/70 p-3 rounded-xl border border-red-200 space-y-2">
+                        <span class="text-[11px] font-bold uppercase text-red-900"><i class="fa-solid fa-play mr-1"></i> Ejecución Real (Rojo)</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="block text-[11px] font-semibold">Inicio *</label><input type="date" id="otm-start" required="" class="w-full px-2 py-1 text-xs border rounded bg-white"></div>
+                            <div><label class="block text-[11px] font-semibold">Días *</label><input type="number" id="otm-duration" required="" min="1" max="120" value="3" class="w-full px-2 py-1 text-xs border rounded bg-white font-semibold"></div>
+                            <div><label class="block text-[11px] font-semibold">% Avance</label><input type="number" id="otm-progress" min="0" max="100" step="5" value="0" class="w-full px-2 py-1 text-xs border rounded bg-white font-semibold"></div>
+                            <div><label class="block text-[11px] font-semibold">Estado</label>
+                                <select id="otm-status" class="w-full px-1 py-1 text-xs border rounded bg-white font-semibold">
+                                    <option value="Programado">Programado</option><option value="En Ejecución">En Ejecución</option><option value="Completado">Completado</option><option value="Retrasado">Retrasado</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 bg-indigo-50/60 p-3 rounded-xl border border-indigo-200">
+                    <div><label class="block text-xs font-semibold text-indigo-950 mb-1">HH Presupuestadas (BAC)</label><input type="number" id="otm-budgeted-hh" min="0" step="0.5" class="w-full px-2.5 py-1.5 text-xs border rounded bg-white font-semibold"></div>
+                    <div><label class="block text-xs font-semibold text-indigo-950 mb-1">HH Reales (AC)</label><input type="number" id="otm-actual-hh" min="0" step="0.5" class="w-full px-2.5 py-1.5 text-xs border rounded bg-white font-semibold"></div>
+                </div>
+                <div class="bg-orange-50/70 p-3 rounded-xl border border-orange-200">
+                    <label class="block text-xs font-bold text-orange-900 uppercase mb-2">Dotación Referencial</label>
+                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                        <div><label class="block text-[10px] font-semibold text-center">MEC</label><input type="number" id="res-mec" min="0" max="99" value="0" class="w-full px-1 py-1 text-xs text-center font-bold border rounded bg-white"></div>
+                        <div><label class="block text-[10px] font-semibold text-center">SOL</label><input type="number" id="res-sol" min="0" max="99" value="0" class="w-full px-1 py-1 text-xs text-center font-bold border rounded bg-white"></div>
+                        <div><label class="block text-[10px] font-semibold text-center">RIG</label><input type="number" id="res-vig" min="0" max="99" value="0" class="w-full px-1 py-1 text-xs text-center font-bold border rounded bg-white"></div>
+                        <div><label class="block text-[10px] font-semibold text-center">AND</label><input type="number" id="res-and" min="0" max="99" value="0" class="w-full px-1 py-1 text-xs text-center font-bold border rounded bg-white"></div>
+                        <div><label class="block text-[10px] font-semibold text-center">ELE</label><input type="number" id="res-ele" min="0" max="99" value="0" class="w-full px-1 py-1 text-xs text-center font-bold border rounded bg-white"></div>
+                        <div><label class="block text-[10px] font-semibold text-center">CIV</label><input type="number" id="res-civ" min="0" max="99" value="0" class="w-full px-1 py-1 text-xs text-center font-bold border rounded bg-white"></div>
+                        <div><label class="block text-[10px] font-semibold text-center text-amber-900">GRÚA</label><input type="number" id="res-grua" min="0" max="99" value="0" class="w-full px-1 py-1 text-xs text-center font-bold border border-amber-400 rounded bg-amber-50"></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones</label>
+                    <textarea id="otm-notes" rows="2" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t">
+                    <button type="button" id="otm-reset-baseline-btn" onclick="resetTaskBaselineFromModal()" class="px-3 py-2 rounded-lg text-xs font-semibold text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 hidden">
+                        <i class="fa-solid fa-thumbtack mr-1"></i> Actualizar Línea Base (Azul)
+                    </button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeOtmModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                        <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-orange-600 hover:bg-orange-500 text-white">Guardar OTM</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SUPERVISORES -->
+    <div id="supervisor-modal" class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="bg-industrial-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">Administrar Supervisores</h3>
+                <button onclick="closeSupervisorModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <form onsubmit="addSupervisor(event)" class="flex gap-2 bg-slate-50 p-3 rounded-xl border">
+                    <input type="text" id="new-sup-name" required="" placeholder="Nombre del supervisor..." class="flex-1 px-3 py-1.5 text-xs border rounded-lg bg-white">
+                    <input type="color" id="new-sup-color" value="#0284c7" class="w-9 h-8 rounded border bg-white p-0.5">
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold">Añadir</button>
+                </form>
+                <div id="supervisor-list-container" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border">
+                    <input type="color" value="#0284c7" onchange="updateSupervisor('sup-1796794556077','color',this.value)" class="w-7 h-7 rounded border p-0.5">
+                    <input type="text" value="Bryan Valdivia" onchange="updateSupervisor('sup-1796794556077','name',this.value)" class="flex-1 text-xs font-semibold border rounded px-2 py-1 bg-white">
+                    <button onclick="deleteSupervisor('sup-1796794556077')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border">
+                    <input type="color" value="#ea580c" onchange="updateSupervisor('sup-1796794564799','color',this.value)" class="w-7 h-7 rounded border p-0.5">
+                    <input type="text" value="Nuria Arias" onchange="updateSupervisor('sup-1796794564799','name',this.value)" class="flex-1 text-xs font-semibold border rounded px-2 py-1 bg-white">
+                    <button onclick="deleteSupervisor('sup-1796794564799')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border">
+                    <input type="color" value="#7c3aed" onchange="updateSupervisor('sup-1796794569379','color',this.value)" class="w-7 h-7 rounded border p-0.5">
+                    <input type="text" value="Jhony Coila" onchange="updateSupervisor('sup-1796794569379','name',this.value)" class="flex-1 text-xs font-semibold border rounded px-2 py-1 bg-white">
+                    <button onclick="deleteSupervisor('sup-1796794569379')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border">
+                    <input type="color" value="#0d9488" onchange="updateSupervisor('sup-1796794579940','color',this.value)" class="w-7 h-7 rounded border p-0.5">
+                    <input type="text" value="Robin Pinto" onchange="updateSupervisor('sup-1796794579940','name',this.value)" class="flex-1 text-xs font-semibold border rounded px-2 py-1 bg-white">
+                    <button onclick="deleteSupervisor('sup-1796794579940')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border">
+                    <input type="color" value="#d97706" onchange="updateSupervisor('sup-1796794585925','color',this.value)" class="w-7 h-7 rounded border p-0.5">
+                    <input type="text" value="Edy Sucasaca" onchange="updateSupervisor('sup-1796794585925','name',this.value)" class="flex-1 text-xs font-semibold border rounded px-2 py-1 bg-white">
+                    <button onclick="deleteSupervisor('sup-1796794585925')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border">
+                    <input type="color" value="#059669" onchange="updateSupervisor('sup-1796922546386','color',this.value)" class="w-7 h-7 rounded border p-0.5">
+                    <input type="text" value="Juan S." onchange="updateSupervisor('sup-1796922546386','name',this.value)" class="flex-1 text-xs font-semibold border rounded px-2 py-1 bg-white">
+                    <button onclick="deleteSupervisor('sup-1796922546386')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div>
+                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border">
+                    <input type="color" value="#4f46e5" onchange="updateSupervisor('sup-1797020274988','color',this.value)" class="w-7 h-7 rounded border p-0.5">
+                    <input type="text" value="Alvaro Lima" onchange="updateSupervisor('sup-1797020274988','name',this.value)" class="flex-1 text-xs font-semibold border rounded px-2 py-1 bg-white">
+                    <button onclick="deleteSupervisor('sup-1797020274988')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                </div></div>
+                <div class="flex justify-end pt-2 border-t">
+                    <button onclick="closeSupervisorModal()" class="px-4 py-2 rounded-lg bg-industrial-800 text-white text-xs font-semibold">Listo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DÍAS NO LABORABLES -->
+    <div id="nonworking-modal" class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="bg-industrial-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">Días No Laborables y Feriados</h3>
+                <button onclick="closeNonWorkingModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="bg-slate-50 p-3 rounded-xl border flex gap-4 text-xs">
+                    <label class="inline-flex items-center gap-2"><input type="checkbox" id="nw-sat" onchange="updateNonWorkingDaysConfig()"> Sábados no laborables</label>
+                    <label class="inline-flex items-center gap-2"><input type="checkbox" id="nw-sun" onchange="updateNonWorkingDaysConfig()"> Domingos no laborables</label>
+                </div>
+                <form onsubmit="addHoliday(event)" class="bg-amber-50 p-3 rounded-xl border border-amber-200 flex flex-wrap gap-2">
+                    <input type="date" id="holiday-date" required="" class="px-2 py-1.5 text-xs border rounded bg-white">
+                    <input type="text" id="holiday-label" placeholder="Motivo" class="flex-1 px-2 py-1.5 text-xs border rounded bg-white">
+                    <button type="submit" class="px-3 py-1.5 rounded bg-amber-600 text-white text-xs font-semibold">Agregar</button>
+                </form>
+                <div id="holidays-list-container" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+                <div class="flex justify-end pt-2 border-t">
+                    <button onclick="closeNonWorkingModal()" class="px-4 py-2 rounded-lg bg-industrial-800 text-white text-xs font-semibold">Listo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MATRIZ DIARIA DE PERSONAL DIRECTO -->
+    <div id="daily-matrix-modal" class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-industrial-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="daily-matrix-title" class="font-bold text-base">Personal Directo Diario • OTM-0085</h3>
+                    <p id="daily-matrix-subtitle" class="text-[11px] text-slate-300">PLATAFORMAS 2 LÍNEAS</p>
+                </div>
+                <button onclick="closeDailyMatrixModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-orange-50 border border-orange-200 rounded-xl p-3 text-xs">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="dm-btn-actual" onclick="setDailyMatrixMode('ACTUAL')" class="px-3 py-1.5 rounded-lg font-bold bg-white text-red-700 border border-red-300">Real (Rojo)</button>
+                        <button type="button" id="dm-btn-planned" onclick="setDailyMatrixMode('PLANNED')" class="px-3 py-1.5 rounded-lg font-bold bg-blue-600 text-white">Programado LB0 (Azul)</button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input type="date" id="daily-matrix-add-date" class="px-2 py-1 text-xs border rounded bg-white">
+                        <button type="button" onclick="addDateToDailyMatrix()" class="px-2.5 py-1 rounded-lg bg-orange-600 text-white font-semibold">+ Agregar día</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto border rounded-xl">
+                    <table class="w-full text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 border-b">
+                                <th class="py-2 px-3 text-left">Fecha</th>
+                                <th class="py-2 px-2">MEC</th><th class="py-2 px-2">SOL</th><th class="py-2 px-2">RIG</th>
+                                <th class="py-2 px-2">AND</th><th class="py-2 px-2">ELE</th><th class="py-2 px-2">CIV</th>
+                                <th class="py-2 px-2 bg-amber-100/60">GRÚA</th><th class="py-2 px-2 bg-orange-100/70">Total</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="daily-matrix-tbody" class="divide-y"><tr>
+                        <td class="py-1.5 px-3 font-mono font-bold">2026-12-30</td>
+                        <td class="p-1 text-center"><input type="number" min="0" value="4" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-30','mec',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-30','sol',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-30','vig',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-30','and',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-30','ele',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-30','civ',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-30','grua',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td>
+                        <td class="p-1 text-center font-bold bg-orange-50">4</td>
+                        <td class="p-1 text-center"><button onclick="removeDailyMatrixDate('otm-1797529933516','2026-12-30')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button></td>
+                    </tr><tr>
+                        <td class="py-1.5 px-3 font-mono font-bold">2026-12-31</td>
+                        <td class="p-1 text-center"><input type="number" min="0" value="4" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-31','mec',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-31','sol',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-31','vig',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-31','and',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-31','ele',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-31','civ',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td><td class="p-1 text-center"><input type="number" min="0" value="0" onchange="updateDailyMatrixCell('otm-1797529933516','2026-12-31','grua',this.value)" class="w-12 border rounded text-center text-xs font-bold"></td>
+                        <td class="p-1 text-center font-bold bg-orange-50">4</td>
+                        <td class="p-1 text-center"><button onclick="removeDailyMatrixDate('otm-1797529933516','2026-12-31')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button></td>
+                    </tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-3 border-t flex items-center justify-between">
+                <div class="text-xs"><strong id="daily-matrix-grand-total" class="text-orange-700">Modo: Programado LB0 (Azul)</strong></div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="clearDailyMatrixTask()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 border border-rose-200 hover:bg-rose-50">Limpiar días</button>
+                    <button type="button" onclick="closeDailyMatrixModal()" class="px-4 py-1.5 rounded-lg bg-industrial-800 text-white text-xs font-semibold">Listo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMACIÓN DE ELIMINACIÓN -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-trash-can"></i></div>
+            <div>
+                <h3 class="font-bold text-base">¿Eliminar esta OTM?</h3>
+                <p id="confirm-modal-desc" class="text-xs text-slate-500 mt-1">Se eliminará OTM-0119 (REPARACION TUBERÍA HDPE 24" - LINEA 3 BOOSTER 3 (HIDRO)).</p>
+            </div>
+            <div class="flex justify-center gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white">Sí, eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script src="js/data.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/gantt.js"></script>
+    <script src="js/otms.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+</body></html>
