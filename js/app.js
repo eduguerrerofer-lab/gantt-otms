@@ -600,12 +600,7 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             }
         }
 
-         
-                    if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') {
-                renderSCurveTab();
-            }
-
-
+        
         function populateSupervisorFilter() {
             const select = document.getElementById('filter-supervisor');
             if (!select) return;
@@ -1457,8 +1452,15 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             renderTaskNotes(); resetNoteForm();
             const m = document.getElementById('notes-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
-        function closeNotesModal() { const m = document.getElementById('notes-modal'); m.classList.add('hidden'); m.classList.remove('flex'); activeNotesTaskId = null; }
-        function renderTaskNotes() {
+        function closeNotesModal() {
+    const m = document.getElementById('notes-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+    activeNotesTaskId = null;
+    if (currentTab === 'scurve' && typeof renderSCurveTab === 'function') renderSCurveTab();
+}
+
+           function renderTaskNotes() {
             const t = appState.tasks.find(x => x.id === activeNotesTaskId); if (!t) return;
             document.getElementById('notes-log-list').innerHTML = (t.notesLog || []).map(n => `<div class="note-item"><div class="flex justify-between"><strong>${escapeHtml(n.category)} (${n.date})</strong><button onclick="deleteTaskNote('${n.id}')" class="text-rose-600 text-xs">Eliminar</button></div><p class="text-sm mt-1">${escapeHtml(n.text)}</p></div>`).join('') || '<p class="text-xs text-slate-500">Sin apuntes.</p>';
         }
@@ -2224,7 +2226,16 @@ function renderSCurveTab() {
         return { task: t, spi, cpi, bac, ac, svPct, pDates, rDates, startSlip, eacDays };
     });
 
-    scopeTasks.forEach(t => {
+
+        scopeTasks.forEach(t => {
+        const m = taskMetrics.find(x => x.task.id === t.id);
+        if (!m) return;
+        totalBAC += m.bac;
+        totalAC += m.ac;
+        totalEV += m.spi.evHH;
+        totalPV += m.spi.pvHH;
+    });
+
     // Tomar el valor exacto de la Curva S en la fecha de corte
     const cutPoint = curvePoints.find(p => p.dateStr >= cutDateStr) || curvePoints[curvePoints.length - 1];
     const scopePvPct = cutPoint ? cutPoint.planPct : 0;
@@ -2233,19 +2244,8 @@ function renderSCurveTab() {
     const scopeSPI = scopePvPct > 0 ? scopeRealPct / scopePvPct : null;
     const scopeCPI = totalAC > 0 ? totalEV / totalAC : null;
 
-    });
-
-    const scopePvPct = totalBAC > 0 ? (totalPV / totalBAC) * 100
-        : (scopeTasks.reduce((s, t) => s + getTaskSPI(t, cutDateStr).planPct, 0) / (scopeTasks.length || 1));
-    const scopeRealPct = totalBAC > 0 ? (totalEV / totalBAC) * 100
-        : (scopeTasks.reduce((s, t) => s + (Number(t.progress) || 0), 0) / (scopeTasks.length || 1));
-    const scopeSV = scopeRealPct - scopePvPct;
-    const scopeSPI = scopePvPct > 0 ? scopeRealPct / scopePvPct : null;
-    const scopeCPI = totalAC > 0 ? totalEV / totalAC : null;
-
     const sem = v => v === null ? 'bg-slate-100 text-slate-600' : v >= 1 ? 'bg-emerald-100 text-emerald-800' : v >= 0.9 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
     const single = activeSCurveOtmId !== 'ALL' ? taskMetrics.find(m => m.task.id === activeSCurveOtmId) : null;
-
     const W = 900, H = 290, padL = 48, padR = 24, padT = 22, padB = 46;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const n = curvePoints.length;
@@ -2340,7 +2340,7 @@ function renderSCurveTab() {
             <div>
                 <div class="text-[11px] font-bold uppercase text-slate-600 mb-2">Resumen de Desviaciones de Tiempo por OTM</div>
                 <div class="overflow-x-auto border rounded-lg">
-                    <table class="w-full text-xs border-collapse min-w-max">
+                                        <table class="w-full text-xs border-collapse min-w-max">
                         <thead class="bg-industrial-900 text-white">
                             <tr>
                                 <th class="p-2 text-left">OTM</th>
@@ -2349,24 +2349,46 @@ function renderSCurveTab() {
                                 <th class="p-2 text-center">Real %</th>
                                 <th class="p-2 text-center">SV %</th>
                                 <th class="p-2 text-center">SPI</th>
+                                <th class="p-2 text-center">CPI</th>
                                 <th class="p-2 text-center">Desv. Inicio</th>
                                 <th class="p-2 text-center">Dur. LB0 / Real</th>
                                 <th class="p-2 text-center">EAC (días)</th>
+                                <th class="p-2 text-left min-w-[200px]">Notas / Comentarios</th>
                                 <th class="p-2 text-center">Acción</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
-                            ${taskMetrics.sort((a, b) => (a.spi.value ?? 99) - (b.spi.value ?? 99)).map(m => `
+                            ${taskMetrics.sort((a, b) => (a.spi.value ?? 99) - (b.spi.value ?? 99)).map(m => {
+                                const log = Array.isArray(m.task.notesLog) ? m.task.notesLog : [];
+                                const latestNote = log.length > 0 ? log[log.length - 1] : null;
+                                const legacyNote = (m.task.notes || '').trim();
+                                const totalNotes = log.length + (legacyNote ? 1 : 0);
+
+                                const notePreview = latestNote
+                                    ? `<div class="text-[10px] font-bold text-amber-800">${escapeHtml(latestNote.category || 'Nota')} • ${escapeHtml(latestNote.date || '')}</div>
+                                       <div class="text-[11px] text-slate-700 truncate max-w-[220px]" title="${escapeHtml(latestNote.text)}">${escapeHtml(latestNote.text)}</div>`
+                                    : legacyNote
+                                        ? `<div class="text-[11px] text-slate-700 truncate max-w-[220px]" title="${escapeHtml(legacyNote)}">${escapeHtml(legacyNote)}</div>`
+                                        : `<span class="text-[11px] italic text-slate-400">Sin notas — clic para agregar</span>`;
+
+                                return `
                                 <tr class="hover:bg-slate-50 ${activeSCurveOtmId === m.task.id ? 'bg-blue-50/70' : ''}">
                                     <td class="p-2 font-mono font-bold">${escapeHtml(m.task.code)}</td>
-                                    <td class="p-2 max-w-[260px] truncate" title="${escapeHtml(m.task.description)}">${escapeHtml(m.task.description)}</td>
+                                    <td class="p-2 max-w-[240px] truncate" title="${escapeHtml(m.task.description)}">${escapeHtml(m.task.description)}</td>
                                     <td class="p-2 text-center font-mono text-blue-700 font-semibold">${m.spi.planPct}%</td>
                                     <td class="p-2 text-center font-mono text-red-600 font-bold">${m.task.progress}%</td>
                                     <td class="p-2 text-center font-mono font-bold ${m.svPct >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${m.svPct >= 0 ? '+' : ''}${m.svPct.toFixed(0)}%</td>
                                     <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded font-bold ${sem(m.spi.value)}">${m.spi.text}</span></td>
+                                    <td class="p-2 text-center"><span title="${escapeHtml(m.cpi.title)}" class="px-1.5 py-0.5 rounded font-bold ${sem(m.cpi.value)}">${m.cpi.text}</span></td>
                                     <td class="p-2 text-center font-mono">${m.startSlip === 0 ? '0 d' : `${m.startSlip > 0 ? '+' : ''}${m.startSlip} d`}</td>
                                     <td class="p-2 text-center font-mono">${m.pDates.length} / ${m.rDates.length} d</td>
                                     <td class="p-2 text-center font-mono">${m.eacDays ? m.eacDays + ' d' : '—'}</td>
+                                    <td onclick="openNotesModal('${m.task.id}')" class="p-2 cursor-pointer hover:bg-amber-50/70 transition" title="Clic para ver o agregar notas">
+                                        <div class="flex items-start justify-between gap-1.5">
+                                            <div class="min-w-0">${notePreview}</div>
+                                            ${totalNotes > 1 ? `<span class="shrink-0 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">+${totalNotes - 1}</span>` : ''}
+                                        </div>
+                                    </td>
                                     <td class="p-2 text-center flex items-center justify-center gap-1">
                                         <button type="button" onclick="openMetradosModal('${m.task.id}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold" title="Cargar metrados">
                                             <i class="fa-solid fa-ruler-combined"></i>
@@ -2376,7 +2398,7 @@ function renderSCurveTab() {
                                         </button>
                                     </td>
                                 </tr>
-                            `).join('')}
+                            `}).join('')}
                         </tbody>
                     </table>
                 </div>
