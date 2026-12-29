@@ -371,6 +371,27 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             return { value: cpi, evHH, actHH, budHH, text: cpi.toFixed(2), cls, title: `CPI = EV(${formatHHNumber(evHH)}) / AC(${formatHHNumber(actHH)})` };
         }
 
+
+        function recordDailyProgress(task, dateStr, pct) {
+            if (!task || !dateStr) return;
+            if (!task.dailyProgress || typeof task.dailyProgress !== 'object') {
+                task.dailyProgress = {};
+            }
+            task.dailyProgress[dateStr] = Math.min(100, Math.max(0, Math.round(Number(pct) || 0)));
+        }
+
+        function getProgressAtDate(task, cutDateStr) {
+            if (!task) return 0;
+            const currentPct = Math.min(100, Math.max(0, Number(task.progress) || 0));
+            const dp = task.dailyProgress;
+            if (!dp || typeof dp !== 'object') return currentPct;
+            const dates = Object.keys(dp).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+            if (dates.length === 0) return currentPct;
+            const valid = dates.filter(d => d <= cutDateStr);
+            if (valid.length === 0) return 0;
+            return Math.min(100, Math.max(0, Number(dp[valid[valid.length - 1]]) || 0));
+        }
+
         function getTaskSPI(task, refDateStr = null) {
             if (Array.isArray(task?.wbs) && task.wbs.some(w => !w.isSummary)) {
                 const wbsCalc = recalculateTaskFromWbs(task, refDateStr || getActiveFilterDay() || getTodayStr());
@@ -1029,19 +1050,4 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                             </div>
                             <div class="w-20 px-1 flex items-center justify-center gap-1 no-print">
                                 <button onclick="openOtmModal('${task.id}')" class="p-1 text-slate-400 hover:text-blue-600" title="Editar OTM"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
-                                <button onclick="openNotesModal('${task.id}')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-sticky text-xs"></i></button>
-                                <button onclick="askDeleteTask('${task.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar"><i class="fa-solid fa-trash-can text-xs"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-
-                if (isExpanded) {
-                    const wbsList = Array.isArray(task.wbs) ? task.wbs : [];
-                    const totalWbsHH = wbsList.filter(w => !w.isSummary).reduce((s, w) => s + (Number(w.parcialHH) || 0), 0);
-
-                    html += `
-                        <div class="bg-slate-50 border-b-2 border-blue-300">
-                            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-blue-50/70 border-b border-blue-200">
-                                <div class="text-xs font-bold text-blue-950 flex items-center gap-2">
-                                    <i class="fa-solid fa-diagram-p
+                                <button onclick="openNotesModal('${task.id}')" class="p-1 text-slate-400 hover:text-amber-600" title="Notas"><i class="fa-regular fa-note-stick
