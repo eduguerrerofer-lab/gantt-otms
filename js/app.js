@@ -254,11 +254,31 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             return getScheduledDatesForTask(task);
         }
 
+        function getWbsWorkingDatesForItem(item) {
+            if (!item || !item.startDate) return [];
+            const dur = Math.max(1, parseInt(item.duration, 10) || 1);
+            const dates = [];
+            let current = parseLocalDate(item.startDate);
+            let counted = 0, safety = 0;
+            while (counted < dur && safety < 365) {
+                if (!isNonWorkingDate(current)) {
+                    dates.push(formatDateStr(current));
+                    counted++;
+                }
+                current = addDays(current, 1);
+                safety++;
+            }
+            return dates;
+        }
+
         function getPlannedScheduledDatesForTask(task) {
+            // 1. Prioridad: plannedDailyResources (barra azul controlada manualmente)
             if (task?.plannedDailyResources) {
                 const active = Object.keys(task.plannedDailyResources).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && sumResources(task.plannedDailyResources[d]) > 0).sort();
                 if (active.length > 0) return active;
             }
+
+            // 2. Respaldo: plannedStartDate + plannedDuration
             const pStart = task.plannedStartDate || task.startDate;
             const pDur = Math.max(1, parseInt(task.plannedDuration || task.duration, 10) || 1);
             const baseDates = [];
@@ -340,7 +360,62 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             return { value: cpi, evHH, actHH, budHH, text: cpi.toFixed(2), cls, title: `CPI = EV(${formatHHNumber(evHH)}) / AC(${formatHHNumber(actHH)})` };
         }
 
+
+        function recordDailyProgress(task, dateStr, pct) {
+            if (!task || !dateStr) return;
+            if (!task.dailyProgress || typeof task.dailyProgress !== 'object') {
+                task.dailyProgress = {};
+            }
+            task.dailyProgress[dateStr] = Math.min(100, Math.max(0, Math.round(Number(pct) || 0)));
+        }
+
+        function getProgressAtDate(task, cutDateStr) {
+            if (!task) return 0;
+            const currentPct = Math.min(100, Math.max(0, Number(task.progress) || 0));
+            const dp = task.dailyProgress;
+            if (!dp || typeof dp !== 'object') return currentPct;
+            const dates = Object.keys(dp).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+            if (dates.length === 0) return currentPct;
+            const valid = dates.filter(d => d <= cutDateStr);
+            if (valid.length === 0) return 0;
+            return Math.min(100, Math.max(0, Number(dp[valid[valid.length - 1]]) || 0));
+        }
+
         function getTaskSPI(task, refDateStr = null) {
+            if (Array.isArray(task?.wbs) && task.wbs.some(w => !w.isSummary)) {
+                const cutStr = refDateStr || getActiveFilterDay() || getTodayStr();
+                const wbsCalc = recalculateTaskFromWbs(task, cutStr);
+                const sched = getPlannedScheduledDatesForTask(task);
+                const cutDate = parseLocalDate(cutStr);
+                const plannedDays = sched.filter(d => parseLocalDate(d) <= cutDate).length;
+                const planPct = sched.length > 0 ? Math.min(100, (plannedDays / sched.length) * 100) : 0;
+                const realPct = wbsCalc.realPct;
+                const budHH = getTaskBudgetedHH(task) || wbsCalc.totalHH;
+                if (planPct <= 0) {
+                    return {
+                        value: null,
+                        planPct: 0,
+                        realPct: Math.round(realPct),
+                        pvHH: 0,
+                        evHH: budHH * realPct / 100,
+                        text: realPct > 0 ? '1.00+' : '-',
+                        cls: realPct > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-slate-100 text-slate-500 border-slate-200',
+                        title: `Corte: ${cutStr} | Real WBS: ${realPct.toFixed(1)}%`
+                    };
+                }
+                const spi = realPct / planPct;
+                const cls = spi >= 1 ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : spi >= 0.9 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-rose-50 text-rose-700 border-rose-300';
+                return {
+                    value: spi,
+                    planPct: Math.round(planPct),
+                    realPct: Math.round(realPct),
+                    pvHH: budHH * planPct / 100,
+                    evHH: budHH * realPct / 100,
+                    text: spi.toFixed(2),
+                    cls,
+                    title: `SPI = Real WBS(${realPct.toFixed(1)}%) / Prog LB0(${Math.round(planPct)}%) | Corte: ${cutStr}`
+                };
+            }
             const budHH = getTaskBudgetedHH(task);
             const sched = getPlannedScheduledDatesForTask(task);
             const cutStr = refDateStr || getActiveFilterDay() || getTodayStr();
@@ -455,32 +530,65 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             return filtered;
         }
 
-        function consolidateOtmFromActivities(task) {
-            const acts = task.dailyActivities || [];
-            if (acts.length === 0) return;
+        function getWbsLevel(code) {
+            if (!code) return 0;
+            return String(code).trim().split('.').filter(Boolean).length;
+        }
 
-            const totalHH = acts.reduce((s, a) => s + (Number(a.hh) || 0), 0);
-            task.actualHH = Number(totalHH.toFixed(1));
+        function getWbsSummaryEndDate(item) {
+            const dates = getWbsWorkingDatesForItem(item);
+            return dates.length > 0 ? dates[dates.length - 1] : (item.startDate || '');
+        }
 
-            const avgProg = acts.reduce((s, a) => s + Math.min(100, Math.max(0, Number(a.progress) || 0)), 0) / acts.length;
-            task.progress = Math.round(avgProg);
-            recordDailyProgress(task, getActiveFilterDay() || getTodayStr(), task.progress);
+        function getWbsItemPlannedPctAtDate(item, cutDateStr) {
+            const dates = getWbsWorkingDatesForItem(item);
+            if (dates.length === 0) return 0;
+            const cut = cutDateStr || getActiveFilterDay() || getTodayStr();
+            const elapsed = dates.filter(d => d <= cut).length;
+            return Math.min(100, (elapsed / dates.length) * 100);
+        }
+
+        function recalculateTaskFromWbs(task, cutDateStr = null) {
+            if (!task || !Array.isArray(task.wbs) || task.wbs.length === 0) {
+                return { hasWbs: false, totalHH: 0, planPct: 0, realPct: Number(task?.progress) || 0 };
+            }
+
+            const leaves = task.wbs.filter(item => !item.isSummary);
+            if (leaves.length === 0) {
+                return { hasWbs: false, totalHH: 0, planPct: 0, realPct: Number(task?.progress) || 0 };
+            }
+
+            const cut = cutDateStr || getActiveFilterDay() || getTodayStr();
+            const totalHH = leaves.reduce((s, it) => s + (Number(it.parcialHH) || 0), 0);
+            const useWeights = totalHH > 0;
+            const denom = useWeights ? totalHH : leaves.length;
+
+            let sumReal = 0;
+            let sumProg = 0;
+            let allDates = new Set();
+
+            leaves.forEach(it => {
+                const w = useWeights ? (Number(it.parcialHH) || 0) : 1;
+                const rPct = Math.min(100, Math.max(0, Number(it.progress) || 0));
+                const pPct = getWbsItemPlannedPctAtDate(it, cut);
+                sumReal += rPct * w;
+                sumProg += pPct * w;
+                getWbsWorkingDatesForItem(it).forEach(d => allDates.add(d));
+            });
+
+            const realPct = Number((sumReal / denom).toFixed(1));
+            const planPct = Number((sumProg / denom).toFixed(1));
+
+            task.progress = Math.round(realPct);
+            recordDailyProgress(task, cut, task.progress);
+
             if (task.progress === 100) task.status = 'Completado';
             else if (task.progress > 0 && task.status === 'Programado') task.status = 'En Ejecución';
 
-            const byDate = {};
-            acts.forEach(a => {
-                if (!a.date || !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) return;
-                if (!byDate[a.date]) byDate[a.date] = emptyResources();
-                const role = RESOURCE_KEYS.includes(a.role) ? a.role : 'mec';
-                byDate[a.date][role] += Math.max(0, Number(a.headcount) || 0);
-            });
-            Object.keys(byDate).forEach(d => {
-                task.dailyResources[d] = byDate[d];
-            });
-            task.dailyResourcesTouched = true;
-            task.actualCleared = false;
-            syncTaskBarWithDailyResources(task);
+            // No sobrescribir la barra azul (plannedStartDate / plannedDuration):
+            // el cronograma LB0 se controla manualmente desde la barra azul / matriz diaria.
+
+            return { hasWbs: true, totalHH: Number(totalHH.toFixed(2)), planPct, realPct };
         }
 
         function toggleOtmExpand(taskId) {
@@ -489,54 +597,129 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
             renderGantt(getFilteredTasks());
         }
 
-        function addDailyActivity(taskId) {
+        function addWbsItem(taskId) {
             const task = appState.tasks.find(t => t.id === taskId);
             if (!task) return;
-            if (!Array.isArray(task.dailyActivities)) task.dailyActivities = [];
-            const defaultDate = getActiveFilterDay() || getTodayStr();
-            task.dailyActivities.push({
-                id: 'act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                date: defaultDate,
-                description: '',
-                role: 'mec',
-                headcount: 2,
-                hh: getHoursPerDay() * 2,
-                progress: task.progress || 0,
-                status: 'En Ejecución',
-                notes: ''
+            if (!Array.isArray(task.wbs)) task.wbs = [];
+            const defaultStart = task.plannedStartDate || appState.timelineStart || getTodayStr();
+            task.wbs.push({
+                id: 'wbs-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                code: '',
+                description: 'Nueva partida',
+                unit: 'und',
+                metrado: 0,
+                parcialHH: 1,
+                startDate: defaultStart,
+                duration: 1,
+                progress: 0,
+                isSummary: false
             });
             expandedOtms.add(taskId);
-            consolidateOtmFromActivities(task);
+            recalculateTaskFromWbs(task);
             saveState();
             renderApp();
-            showToast(`Actividad diaria agregada a ${task.code}`, 'success');
         }
 
-        function updateDailyActivity(taskId, actId, field, value) {
+        function updateWbsItem(taskId, itemId, field, value) {
             const task = appState.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            const act = (task.dailyActivities || []).find(a => a.id === actId);
-            if (!act) return;
-            if (field === 'headcount' || field === 'hh' || field === 'progress') {
-                act[field] = Math.max(0, Number(value) || 0);
-                if (field === 'progress') act[field] = Math.min(100, act[field]);
+            if (!task || !Array.isArray(task.wbs)) return;
+            const item = task.wbs.find(x => x.id === itemId);
+            if (!item) return;
+
+            if (field === 'duration') {
+                item.duration = Math.max(1, parseInt(value, 10) || 1);
+            } else if (field === 'progress') {
+                item.progress = Math.min(100, Math.max(0, Number(value) || 0));
+            } else if (field === 'parcialHH' || field === 'metrado') {
+                item[field] = Math.max(0, Number(value) || 0);
             } else {
-                act[field] = value;
+                item[field] = value;
             }
-            consolidateOtmFromActivities(task);
+
+            recalculateTaskFromWbs(task);
             saveState();
             renderApp();
         }
 
-        function deleteDailyActivity(taskId, actId) {
+        function deleteWbsItem(taskId, itemId) {
             const task = appState.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            task.dailyActivities = (task.dailyActivities || []).filter(a => a.id !== actId);
-            if (task.dailyActivities.length > 0) consolidateOtmFromActivities(task);
+            if (!task || !Array.isArray(task.wbs)) return;
+            task.wbs = task.wbs.filter(x => x.id !== itemId);
+            recalculateTaskFromWbs(task);
             saveState();
             renderApp();
-            showToast('Actividad eliminada', 'info');
+            showToast('Partida eliminada', 'info');
         }
+
+        function toggleWbsPasteBox(taskId) {
+            const el = document.getElementById(`wbs-paste-box-${taskId}`);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function importWbsFromExcel(taskId) {
+            const task = appState.tasks.find(t => t.id === taskId);
+            const textarea = document.getElementById(`wbs-paste-text-${taskId}`);
+            if (!task || !textarea) return;
+
+            const raw = textarea.value.trim();
+            if (!raw) {
+                showToast('Pega primero las filas copiadas desde Excel', 'error');
+                return;
+            }
+
+            const defaultStart = task.plannedStartDate || appState.timelineStart || getTodayStr();
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const parsed = [];
+
+            lines.forEach((line, idx) => {
+                const cols = line.split('\t').map(c => c.trim());
+                if (cols.length < 2) return;
+
+                const code = cols[0] || '';
+                const description = cols[1] || '';
+                const unit = cols[2] || '';
+                const metrado = parseFloat(String(cols[3] || '').replace(/,/g, '')) || 0;
+                const parcialHH = parseFloat(String(cols[7] || cols[cols.length - 1] || '').replace(/,/g, '')) || 0;
+
+                if (/^item$/i.test(code) || /^descripci[oó]n$/i.test(description)) return;
+
+                const isSummary = !unit && metrado === 0;
+                parsed.push({
+                    id: `wbs-${Date.now()}-${idx}`,
+                    code,
+                    description,
+                    unit,
+                    metrado,
+                    parcialHH: isSummary ? 0 : parcialHH,
+                    startDate: defaultStart,
+                    duration: 1,
+                    progress: 0,
+                    isSummary
+                });
+            });
+
+            if (parsed.length === 0) {
+                showToast('No se pudieron leer partidas válidas', 'error');
+                return;
+            }
+
+            task.wbs = parsed;
+            const totalHH = parsed.filter(p => !p.isSummary).reduce((s, p) => s + (p.parcialHH || 0), 0);
+            if (totalHH > 0 && (!task.budgetedHH || task.budgetedHH === 0)) {
+                task.budgetedHH = Number(totalHH.toFixed(2));
+            }
+
+            expandedOtms.add(taskId);
+            recalculateTaskFromWbs(task);
+            saveState();
+            renderApp();
+            showToast(`${parsed.length} filas importadas desde Excel`, 'success');
+        }
+
+        function consolidateOtmFromActivities() {}
+        function addDailyActivity(taskId) { addWbsItem(taskId); }
+        function updateDailyActivity() {}
+        function deleteDailyActivity() {}
 
         function switchProjectTab(tab) {
     currentTab = (tab === 'histogram' || tab === 'scurve') ? tab : 'gantt';
@@ -839,8 +1022,8 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                                 <button onclick="openDailyMatrixModal('${task.id}', ${filterDay ? `'${filterDay}'` : 'null'}, '${displayModeForModal}')" class="text-[10px] font-bold ${displaySource === 'PLANNED' ? 'bg-blue-100 text-blue-800 border-blue-300' : 'bg-orange-100 text-orange-800 border-orange-300'} border rounded py-0.5" title="${displaySource === 'PLANNED' ? 'Programado LB0' : 'Real'}">${displayTotal}</button>
                             </div>
                             <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40 font-mono text-xs font-bold text-sky-800">${spiBadge.planPct}%</div>
-                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200">
-                                <input type="number" min="0" max="100" step="5" value="${progVal}" onchange="inlineUpdateProgress('${task.id}', this.value)" class="inline-input text-xs font-bold text-center">
+                            <div class="w-14 px-1 flex items-center justify-center border-r border-slate-200 bg-slate-50 font-mono text-xs font-bold text-red-700" title="Calculado automáticamente desde el cronograma de partidas (ponderado por Parcial HH)">
+                                ${progVal}%
                             </div>
                             <div class="w-16 px-1 flex items-center justify-center border-r border-slate-200 bg-sky-50/40">
                                 <span title="${escapeHtml(spiBadge.title)}" class="w-full text-[11px] font-bold px-1 py-0.5 rounded border text-center ${spiBadge.cls}">${spiBadge.text}</span>
@@ -865,53 +1048,112 @@ const STORAGE_KEY = 'gantt_pro_otms_miscelaneos_v1';
                 `;
 
                 if (isExpanded) {
+                    const wbsList = Array.isArray(task.wbs) ? task.wbs : [];
+                    const totalWbsHH = wbsList.filter(w => !w.isSummary).reduce((s, w) => s + (Number(w.parcialHH) || 0), 0);
+
                     html += `
-                        <div class="bg-slate-50 border-b-2 border-orange-200 px-6 py-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                <div class="text-xs font-bold text-slate-800 flex items-center gap-2">
-                                    <i class="fa-solid fa-list-check text-orange-600"></i>
-                                    <span>Desglose de Actividades Diarias (POD) — ${escapeHtml(task.code)}</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-orange-100 text-orange-800 font-semibold">${acts.length} actividad(es)</span>
+                        <div class="bg-slate-50 border-b-2 border-blue-300">
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-blue-50/70 border-b border-blue-200">
+                                <div class="text-xs font-bold text-blue-950 flex items-center gap-2">
+                                    <i class="fa-solid fa-diagram-project text-blue-700"></i>
+                                    <span>Cronograma de Partidas (WBS) — ${escapeHtml(task.code)}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-blue-800 font-semibold">${wbsList.filter(w => !w.isSummary).length} partidas • ${totalWbsHH.toFixed(2)} HH</span>
                                 </div>
-                                <button type="button" onclick="addDailyActivity('${task.id}')" class="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition flex items-center gap-1">
-                                    <i class="fa-solid fa-plus"></i> Agregar actividad diaria
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="toggleWbsPasteBox('${task.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1">
+                                        <i class="fa-solid fa-file-excel"></i> Pegar desde Excel
+                                    </button>
+                                    <button type="button" onclick="addWbsItem('${task.id}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1">
+                                        <i class="fa-solid fa-plus"></i> Agregar partida
+                                    </button>
+                                </div>
                             </div>
-                            ${acts.length === 0 ? `<p class="text-xs text-slate-500 italic py-2">Aún no hay actividades diarias registradas para esta OTM. Haz clic en "+ Agregar actividad diaria" para iniciar el control POD.</p>` : `
-                            <div class="overflow-x-auto bg-white rounded-lg border border-slate-200">
-                                <table class="w-full text-xs border-collapse min-w-[920px]">
-                                    <thead class="bg-slate-100 text-slate-700 border-b">
-                                        <tr>
-                                            <th class="p-2 text-left w-32">Fecha</th>
-                                            <th class="p-2 text-left">Descripción de la tarea / frente</th>
-                                            <th class="p-2 text-center w-32">Especialidad</th>
-                                            <th class="p-2 text-center w-20">Personal</th>
-                                            <th class="p-2 text-center w-20">HH Ejec.</th>
-                                            <th class="p-2 text-center w-20">% Avance</th>
-                                            <th class="p-2 text-left">Observación / Restricción</th>
-                                            <th class="p-2 w-10"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y">
-                                        ${acts.map(a => `
-                                            <tr class="hover:bg-slate-50">
-                                                <td class="p-1.5"><input type="date" value="${a.date || ''}" onchange="updateDailyActivity('${task.id}','${a.id}','date',this.value)" class="w-full border rounded px-1.5 py-1 text-xs"></td>
-                                                <td class="p-1.5"><input type="text" value="${escapeHtml(a.description)}" placeholder="Ej: Montaje de guarda lado sur..." onchange="updateDailyActivity('${task.id}','${a.id}','description',this.value)" class="w-full border rounded px-2 py-1 text-xs"></td>
-                                                <td class="p-1.5">
-                                                    <select onchange="updateDailyActivity('${task.id}','${a.id}','role',this.value)" class="w-full border rounded px-1.5 py-1 text-xs bg-white">
-                                                        ${RESOURCE_KEYS.map(k => `<option value="${k}" ${a.role === k ? 'selected' : ''}>${RESOURCE_LABELS[k]}</option>`).join('')}
-                                                    </select>
-                                                </td>
-                                                <td class="p-1.5"><input type="number" min="0" value="${a.headcount || 0}" onchange="updateDailyActivity('${task.id}','${a.id}','headcount',this.value)" class="w-full border rounded px-1.5 py-1 text-xs text-center font-bold"></td>
-                                                <td class="p-1.5"><input type="number" min="0" step="0.5" value="${a.hh || 0}" onchange="updateDailyActivity('${task.id}','${a.id}','hh',this.value)" class="w-full border rounded px-1.5 py-1 text-xs text-center font-bold"></td>
-                                                <td class="p-1.5"><input type="number" min="0" max="100" value="${a.progress || 0}" onchange="updateDailyActivity('${task.id}','${a.id}','progress',this.value)" class="w-full border rounded px-1.5 py-1 text-xs text-center font-bold"></td>
-                                                <td class="p-1.5"><input type="text" value="${escapeHtml(a.notes || '')}" placeholder="Restricción o nota del día..." onchange="updateDailyActivity('${task.id}','${a.id}','notes',this.value)" class="w-full border rounded px-2 py-1 text-xs"></td>
-                                                <td class="p-1.5 text-center"><button onclick="deleteDailyActivity('${task.id}','${a.id}')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td>
-                                            </tr>
-                                        `).join('')}
-                                    </tbody>
-                                </table>
-                            </div>`}
+
+                            <div id="wbs-paste-box-${task.id}" class="hidden px-4 py-3 bg-emerald-50 border-b border-emerald-200">
+                                <p class="text-[11px] text-emerald-900 font-semibold mb-1.5">
+                                    Copia en Excel desde la columna <strong>Item</strong> hasta <strong>Parcial HH</strong> (A..H) y pégalo aquí:
+                                </p>
+                                <textarea id="wbs-paste-text-${task.id}" rows="4" placeholder="01&#9;FABRICACIONES EN PLANTA&#10;01.01.01.01&#9;FABRICACION DE ESTRUCTURA LIGERA&#9;kg&#9;625.00&#9;7.431&#9;4644.375&#9;0.1629&#9;101.8125" class="w-full p-2 text-[11px] font-mono border border-emerald-300 rounded bg-white mb-2"></textarea>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="importWbsFromExcel('${task.id}')" class="px-3 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">
+                                        Generar Cronograma
+                                    </button>
+                                    <button type="button" onclick="toggleWbsPasteBox('${task.id}')" class="px-3 py-1 rounded bg-white border border-slate-300 text-slate-700 text-xs font-semibold">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+
+                            ${wbsList.length === 0 ? `
+                                <p class="text-xs text-slate-500 italic px-6 py-3">Esta OTM aún no tiene partidas. Usa <strong>"Pegar desde Excel"</strong> o <strong>"+ Agregar partida"</strong> para generar su cronograma.</p>
+                            ` : wbsList.map(item => {
+                                const lvl = getWbsLevel(item.code);
+                                const padLeft = Math.min(36, Math.max(0, (lvl - 1) * 10));
+                                if (item.isSummary) {
+                                    return `
+                                        <div class="flex border-b border-slate-200 bg-slate-100/90 text-[11px] font-bold text-slate-800">
+                                            <div class="sticky left-0 z-10 bg-slate-100 flex items-center border-r-2 border-slate-300 shrink-0 px-2 py-1.5" style="width: 624px; padding-left: ${12 + padLeft}px;">
+                                                <span class="font-mono text-blue-700 mr-2">${escapeHtml(item.code)}</span>
+                                                <span class="truncate">${escapeHtml(item.description)}</span>
+                                            </div>
+                                            <div class="shrink-0 border-r-2 border-slate-300" style="width: ${timelineWidth}px;"></div>
+                                            <div class="flex items-center px-3 text-[10px] text-slate-500 italic">Título / Resumen WBS</div>
+                                        </div>
+                                    `;
+                                }
+
+                                const itemDates = getWbsWorkingDatesForItem(item);
+                                const itemSegs = buildSegments(itemDates, startDate, totalDays);
+                                const endDateStr = getWbsSummaryEndDate(item);
+                                const itemPct = Math.min(100, Math.max(0, Number(item.progress) || 0));
+                                const itemPlanPct = Math.round(getWbsItemPlannedPctAtDate(item, refDateForPV));
+                                const weightPct = totalWbsHH > 0 ? ((Number(item.parcialHH) || 0) / totalWbsHH) * 100 : 0;
+
+                                return `
+                                    <div class="flex border-b border-slate-200 hover:bg-blue-50/30 bg-white text-[11px]">
+                                        <div class="sticky left-0 z-10 bg-white flex items-center border-r-2 border-slate-300 shrink-0 px-1.5 py-1 gap-1" style="width: 624px;">
+                                            <input type="text" value="${escapeHtml(item.code || '')}" onchange="updateWbsItem('${task.id}','${item.id}','code',this.value)" placeholder="01.01" class="w-20 font-mono text-[10px] border rounded px-1 py-0.5 text-blue-700 shrink-0" style="margin-left:${padLeft}px;">
+                                            <input type="text" value="${escapeHtml(item.description || '')}" onchange="updateWbsItem('${task.id}','${item.id}','description',this.value)" class="flex-1 min-w-0 text-[11px] border rounded px-1.5 py-0.5">
+                                            <input type="date" value="${item.startDate || ''}" onchange="updateWbsItem('${task.id}','${item.id}','startDate',this.value)" class="w-[104px] text-[10px] border rounded px-1 py-0.5 shrink-0" title="Fecha Inicio LB0">
+                                            <input type="number" min="1" value="${item.duration || 1}" onchange="updateWbsItem('${task.id}','${item.id}','duration',this.value)" class="w-11 text-[10px] font-bold text-center border rounded px-0.5 py-0.5 shrink-0" title="Duración (días hábiles)">
+                                            <span class="w-[70px] text-[10px] font-mono text-slate-500 text-center shrink-0" title="Fin calculado">${endDateStr ? endDateStr.slice(5) : '—'}</span>
+                                        </div>
+
+                                        <div class="relative flex shrink-0 border-r-2 border-slate-300" style="width: ${timelineWidth}px; height: 30px;">
+                                            ${daysArray.map(d => `<div class="h-full border-r border-slate-100 shrink-0 ${d.isNonWork ? 'weekend-hatch' : ''}" style="width:${dayWidth}px;"></div>`).join('')}
+                                            ${itemSegs.map(seg => {
+                                                const left = seg.startIdx * dayWidth + 2;
+                                                const width = Math.max((seg.endIdx - seg.startIdx + 1) * dayWidth - 4, 10);
+                                                return `<div class="absolute top-1.5 bottom-1.5 rounded bg-blue-600/90 text-white text-[9px] font-bold flex items-center px-1.5 overflow-hidden shadow-sm"
+                                                             style="left:${left}px; width:${width}px;"
+                                                             title="${escapeHtml(item.code)} ${escapeHtml(item.description)} | ${item.duration}d | ${itemPct}%">
+                                                    <div class="absolute left-0 top-0 bottom-0 bg-emerald-400/40 pointer-events-none" style="width:${itemPct}%"></div>
+                                                    <span class="relative z-10 truncate">${escapeHtml(item.code)} (${itemPct}%)</span>
+                                                </div>`;
+                                            }).join('')}
+                                        </div>
+
+                                        <div class="flex items-center shrink-0">
+                                            <div class="w-[300px] px-2 border-r border-slate-200 flex items-center justify-between text-[10px]">
+                                                <span class="font-mono text-slate-600">${Number(item.metrado || 0)} ${escapeHtml(item.unit || '')}</span>
+                                                <span class="font-mono font-bold text-indigo-700" title="Parcial HH">${Number(item.parcialHH || 0).toFixed(2)} HH (${weightPct.toFixed(1)}%)</span>
+                                            </div>
+                                            <div class="w-16 text-center border-r border-slate-200 font-mono text-sky-700 font-bold">${itemPlanPct}%</div>
+                                            <div class="w-14 px-1 border-r border-slate-200">
+                                                <input type="number" min="0" max="100" step="5" value="${itemPct}" onchange="updateWbsItem('${task.id}','${item.id}','progress',this.value)" class="w-full border border-red-200 rounded text-center text-[11px] font-bold text-red-700 bg-red-50/40 py-0.5" title="% Avance Real de la partida">
+                                            </div>
+                                            <div class="w-16 border-r border-slate-200"></div>
+                                            <div class="w-[190px] border-r border-slate-200"></div>
+                                            <div class="w-28 border-r border-slate-200"></div>
+                                            <div class="w-20 flex items-center justify-center no-print">
+                                                <button type="button" onclick="deleteWbsItem('${task.id}','${item.id}')" class="text-slate-400 hover:text-rose-600 p-1" title="Eliminar partida">
+                                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                     `;
                 }
@@ -2159,59 +2401,12 @@ function renderSCurveTab() {
     if (!panel) return;
 
     const filteredTasks = getFilteredTasks();
-    if (activeSCurveOtmId !== 'ALL' && !filteredTasks.some(t => t.id === activeSCurveOtmId)) {
-        activeSCurveOtmId = 'ALL';
-    }
-
-    const scopeTasks = activeSCurveOtmId === 'ALL'
-        ? filteredTasks
-        : filteredTasks.filter(t => t.id === activeSCurveOtmId);
-
     const cutDateStr = getActiveFilterDay() || getTodayStr();
-    const startDate = parseLocalDate(appState.timelineStart);
-    const totalDays = (Number(appState.timelineWeeks) || 1) * 7;
+    const sem = v => v === null ? 'bg-slate-100 text-slate-600' : v >= 1 ? 'bg-emerald-100 text-emerald-800' : v >= 0.9 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
 
-    let curveDates = [];
-    if (activeSCurveOtmId !== 'ALL' && scopeTasks.length === 1) {
-        const t = scopeTasks[0];
-        const allD = [...getPlannedScheduledDatesForTask(t), ...getEffectiveScheduledDates(t)].sort();
-        if (allD.length > 0) {
-            curveDates = dateListBetween(parseLocalDate(allD[0]), parseLocalDate(allD[allD.length - 1]));
-        }
-    }
-    if (curveDates.length === 0) {
-        curveDates = dateListBetween(startDate, addDays(startDate, totalDays - 1));
-    }
-
-    const hasAnyBAC = scopeTasks.some(t => getTaskBudgetedHH(t) > 0);
-    const getWeight = t => hasAnyBAC ? (getTaskBudgetedHH(t) || 0) : 1;
-    const totalWeight = scopeTasks.reduce((s, t) => s + getWeight(t), 0) || 1;
-
-    const seriesMap = {};
-    scopeTasks.forEach(t => { seriesMap[t.id] = buildTaskSCurveSeries(t, curveDates); });
-
-    const curvePoints = curveDates.map((d, idx) => {
-        let pSum = 0, rSum = 0;
-        scopeTasks.forEach(t => {
-            const w = getWeight(t);
-            const pt = seriesMap[t.id][idx];
-            pSum += pt.planPct * w;
-            rSum += pt.realPct * w;
-        });
-        return {
-            dateStr: d,
-            planPct: Number((pSum / totalWeight).toFixed(1)),
-            realPct: Number((rSum / totalWeight).toFixed(1))
-        };
-    });
-
-    let totalBAC = 0, totalAC = 0, totalEV = 0, totalPV = 0;
-    let onTrackCount = 0, atRiskCount = 0;
     const taskMetrics = filteredTasks.map(t => {
         const spi = getTaskSPI(t, cutDateStr);
         const cpi = getTaskCPI(t);
-        const bac = getTaskBudgetedHH(t);
-        const ac = getTaskActualHH(t);
         const svPct = (Number(t.progress) || 0) - spi.planPct;
         const pDates = getPlannedScheduledDatesForTask(t);
         const rDates = getEffectiveScheduledDates(t);
@@ -2219,211 +2414,72 @@ function renderSCurveTab() {
             ? diffDays(parseLocalDate(pDates[0]), parseLocalDate(rDates[0]))
             : 0;
         const eacDays = (spi.value && spi.value > 0) ? Math.ceil((t.plannedDuration || t.duration || 1) / spi.value) : null;
-
-        if (spi.value !== null && spi.value < 0.95) atRiskCount++;
-        else if (spi.value !== null) onTrackCount++;
-
-        return { task: t, spi, cpi, bac, ac, svPct, pDates, rDates, startSlip, eacDays };
-    });
-
-
-        scopeTasks.forEach(t => {
-        const m = taskMetrics.find(x => x.task.id === t.id);
-        if (!m) return;
-        totalBAC += m.bac;
-        totalAC += m.ac;
-        totalEV += m.spi.evHH;
-        totalPV += m.spi.pvHH;
-    });
-
-    // Tomar el valor exacto de la Curva S en la fecha de corte
-    const cutPoint = curvePoints.find(p => p.dateStr >= cutDateStr) || curvePoints[curvePoints.length - 1];
-    const scopePvPct = cutPoint ? cutPoint.planPct : 0;
-    const scopeRealPct = cutPoint ? cutPoint.realPct : 0;
-    const scopeSV = scopeRealPct - scopePvPct;
-    const scopeSPI = scopePvPct > 0 ? scopeRealPct / scopePvPct : null;
-    const scopeCPI = totalAC > 0 ? totalEV / totalAC : null;
-
-    const sem = v => v === null ? 'bg-slate-100 text-slate-600' : v >= 1 ? 'bg-emerald-100 text-emerald-800' : v >= 0.9 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
-    const single = activeSCurveOtmId !== 'ALL' ? taskMetrics.find(m => m.task.id === activeSCurveOtmId) : null;
-    const W = 900, H = 290, padL = 48, padR = 24, padT = 22, padB = 46;
-    const plotW = W - padL - padR, plotH = H - padT - padB;
-    const n = curvePoints.length;
-    const xPos = i => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
-    const yPos = pct => padT + plotH - (Math.min(100, Math.max(0, pct)) / 100) * plotH;
-
-    const planPath = curvePoints.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(i).toFixed(1)},${yPos(p.planPct).toFixed(1)}`).join(' ');
-    const realPath = curvePoints.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(i).toFixed(1)},${yPos(p.realPct).toFixed(1)}`).join(' ');
-    const cutIdx = curvePoints.findIndex(p => p.dateStr >= cutDateStr);
-    const labelStep = Math.max(1, Math.ceil(n / 10));
+        return { task: t, spi, cpi, svPct, pDates, rDates, startSlip, eacDays };
+    }).sort((a, b) => (a.spi.value ?? 99) - (b.spi.value ?? 99));
 
     panel.innerHTML = `
-        <div class="bg-white rounded-xl shadow-md border border-slate-300 p-4 space-y-5">
+        <div class="bg-white rounded-xl shadow-md border border-slate-300 p-4 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                 <div>
-                    <h2 class="text-sm font-bold text-slate-800 uppercase">Curva S (% de Avance) y KPIs de Tiempo</h2>
-                    <p class="text-xs text-slate-500">
-                        Corte al: <strong>${cutDateStr}</strong> • Ponderación: <strong>${hasAnyBAC ? 'Por HH (BAC)' : 'Equitativa'}</strong>
-                    </p>
-                </div>
-                <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
-                    <i class="fa-solid fa-magnifying-glass-chart text-blue-700 text-xs"></i>
-                    <label for="scurve-otm-select" class="text-xs font-bold text-blue-900">Ver:</label>
-                    <select id="scurve-otm-select" onchange="setSCurveOtm(this.value)" class="text-xs font-bold text-slate-800 bg-white border border-blue-300 rounded px-2 py-0.5 max-w-[300px]">
-                        <option value="ALL" ${activeSCurveOtmId === 'ALL' ? 'selected' : ''}>Todas las OTMs filtradas (${filteredTasks.length})</option>
-                        ${filteredTasks.map(t => `<option value="${t.id}" ${activeSCurveOtmId === t.id ? 'selected' : ''}>${escapeHtml(t.code)} — ${escapeHtml(t.description.slice(0, 38))}</option>`).join('')}
-                    </select>
+                    <h2 class="text-sm font-bold text-slate-800 uppercase">Resumen de Desviaciones de Tiempo por OTM</h2>
+                    <p class="text-xs text-slate-500">Fecha de corte: <strong>${cutDateStr}</strong> • Calculado desde el cronograma WBS (ponderado por Parcial HH)</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                <div class="border rounded-lg p-3 bg-blue-50/60 border-blue-200">
-                    <div class="text-[10px] font-bold uppercase text-blue-800">% Programado (PV)</div>
-                    <div class="text-xl font-extrabold text-blue-900 mt-0.5">${scopePvPct.toFixed(1)}%</div>
-                </div>
-                <div class="border rounded-lg p-3 bg-red-50/60 border-red-200">
-                    <div class="text-[10px] font-bold uppercase text-red-800">% Real (EV)</div>
-                    <div class="text-xl font-extrabold text-red-700 mt-0.5">${scopeRealPct.toFixed(1)}%</div>
-                </div>
-                <div class="border rounded-lg p-3 bg-slate-50 border-slate-200">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">Variación (SV%)</div>
-                    <div class="text-xl font-extrabold mt-0.5 ${scopeSV >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${scopeSV >= 0 ? '+' : ''}${scopeSV.toFixed(1)}%</div>
-                </div>
-                <div class="border rounded-lg p-3 bg-slate-50 border-slate-200">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">SPI (Tiempo)</div>
-                    <div class="text-xl font-extrabold mt-0.5 px-1.5 rounded inline-block ${sem(scopeSPI)}">${scopeSPI === null ? '—' : scopeSPI.toFixed(2)}</div>
-                </div>
-                <div class="border rounded-lg p-3 bg-slate-50 border-slate-200">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">CPI (HH)</div>
-                    <div class="text-xl font-extrabold mt-0.5 px-1.5 rounded inline-block ${sem(scopeCPI)}">${scopeCPI === null ? '—' : scopeCPI.toFixed(2)}</div>
-                </div>
-                ${single ? `
-                <div class="border rounded-lg p-3 bg-amber-50/70 border-amber-200">
-                    <div class="text-[10px] font-bold uppercase text-amber-800">Desv. Inicio / EAC</div>
-                    <div class="text-sm font-extrabold text-amber-900 mt-1">${single.startSlip >= 0 ? '+' : ''}${single.startSlip} d. • ${single.eacDays ? single.eacDays + 'd est.' : '—'}</div>
-                </div>` : `
-                <div class="border rounded-lg p-3 bg-amber-50/70 border-amber-200">
-                    <div class="text-[10px] font-bold uppercase text-amber-800">OTMs en Riesgo</div>
-                    <div class="text-xl font-extrabold text-rose-700 mt-0.5">${atRiskCount} <span class="text-xs font-semibold text-slate-500">/ ${filteredTasks.length}</span></div>
-                </div>`}
-            </div>
+            <div class="overflow-x-auto border rounded-lg">
+                <table class="w-full text-xs border-collapse min-w-max">
+                    <thead class="bg-industrial-900 text-white">
+                        <tr>
+                            <th class="p-2 text-left">OTM</th>
+                            <th class="p-2 text-left">Descripción</th>
+                            <th class="p-2 text-center">Prog %</th>
+                            <th class="p-2 text-center">Real %</th>
+                            <th class="p-2 text-center">SV %</th>
+                            <th class="p-2 text-center">SPI</th>
+                            <th class="p-2 text-center">CPI</th>
+                            <th class="p-2 text-center">Desv. Inicio</th>
+                            <th class="p-2 text-center">Dur. LB0 / Real</th>
+                            <th class="p-2 text-center">EAC (días)</th>
+                            <th class="p-2 text-left min-w-[200px]">Notas / Comentarios</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        ${taskMetrics.map(m => {
+                            const log = Array.isArray(m.task.notesLog) ? m.task.notesLog : [];
+                            const latestNote = log.length > 0 ? log[log.length - 1] : null;
+                            const legacyNote = (m.task.notes || '').trim();
+                            const totalNotes = log.length + (legacyNote ? 1 : 0);
 
-            <div class="border rounded-xl p-3 bg-slate-50/50">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
-                    <span class="font-bold text-slate-700">Curva S Acumulada (% de Avance)</span>
-                    <div class="flex items-center gap-4">
-                        <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-blue-600 inline-block rounded"></span> Programado (LB0)</span>
-                        <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-red-600 inline-block rounded"></span> Avance Real</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed border-orange-500 inline-block"></span> Corte (${cutDateStr})</span>
-                    </div>
-                </div>
-                <div class="overflow-x-auto">
-                    <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[680px] h-auto">
-                        ${[0, 25, 50, 75, 100].map(pct => `
-                            <line x1="${padL}" y1="${yPos(pct)}" x2="${W - padR}" y2="${yPos(pct)}" stroke="#e2e8f0" stroke-width="1"/>
-                            <text x="${padL - 8}" y="${yPos(pct) + 4}" text-anchor="end" font-size="10" fill="#64748b">${pct}%</text>
-                        `).join('')}
-                        ${cutIdx >= 0 ? `
-                            <line x1="${xPos(cutIdx)}" y1="${padT}" x2="${xPos(cutIdx)}" y2="${H - padB}" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 4"/>
-                        ` : ''}
-                        <path d="${planPath}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="${realPath}" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                        ${curvePoints.map((p, i) => `
-                            <circle cx="${xPos(i)}" cy="${yPos(p.planPct)}" r="3" fill="#2563eb"><title>${p.dateStr} | Prog: ${p.planPct}%</title></circle>
-                            <circle cx="${xPos(i)}" cy="${yPos(p.realPct)}" r="3" fill="#dc2626"><title>${p.dateStr} | Real: ${p.realPct}%</title></circle>
-                            ${(i % labelStep === 0 || i === n - 1) ? `<text x="${xPos(i)}" y="${H - padB + 18}" text-anchor="middle" font-size="10" fill="#475569">${p.dateStr.slice(5)}</text>` : ''}
-                        `).join('')}
-                    </svg>
-                </div>
-            </div>
+                            const notePreview = latestNote
+                                ? `<div class="text-[10px] font-bold text-amber-800">${escapeHtml(latestNote.category || 'Nota')} • ${escapeHtml(latestNote.date || '')}</div>
+                                   <div class="text-[11px] text-slate-700 truncate max-w-[220px]" title="${escapeHtml(latestNote.text)}">${escapeHtml(latestNote.text)}</div>`
+                                : legacyNote
+                                    ? `<div class="text-[11px] text-slate-700 truncate max-w-[220px]" title="${escapeHtml(legacyNote)}">${escapeHtml(legacyNote)}</div>`
+                                    : `<span class="text-[11px] italic text-slate-400">Sin notas — clic para agregar</span>`;
 
-            <div>
-                <div class="text-[11px] font-bold uppercase text-slate-600 mb-2">Resumen de Desviaciones de Tiempo por OTM</div>
-                <div class="overflow-x-auto border rounded-lg">
-                                        <table class="w-full text-xs border-collapse min-w-max">
-                        <thead class="bg-industrial-900 text-white">
-                            <tr>
-                                <th class="p-2 text-left">OTM</th>
-                                <th class="p-2 text-left">Descripción</th>
-                                <th class="p-2 text-center">Prog %</th>
-                                <th class="p-2 text-center">Real %</th>
-                                <th class="p-2 text-center">SV %</th>
-                                <th class="p-2 text-center">SPI</th>
-                                <th class="p-2 text-center">CPI</th>
-                                <th class="p-2 text-center">Desv. Inicio</th>
-                                <th class="p-2 text-center">Dur. LB0 / Real</th>
-                                <th class="p-2 text-center">EAC (días)</th>
-                                <th class="p-2 text-left min-w-[200px]">Notas / Comentarios</th>
-                                <th class="p-2 text-center">Acción</th>
+                            return `
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 font-mono font-bold">${escapeHtml(m.task.code)}</td>
+                                <td class="p-2 max-w-[240px] truncate" title="${escapeHtml(m.task.description)}">${escapeHtml(m.task.description)}</td>
+                                <td class="p-2 text-center font-mono text-blue-700 font-semibold">${m.spi.planPct}%</td>
+                                <td class="p-2 text-center font-mono text-red-600 font-bold">${m.task.progress}%</td>
+                                <td class="p-2 text-center font-mono font-bold ${m.svPct >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${m.svPct >= 0 ? '+' : ''}${m.svPct.toFixed(0)}%</td>
+                                <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded font-bold ${sem(m.spi.value)}">${m.spi.text}</span></td>
+                                <td class="p-2 text-center"><span title="${escapeHtml(m.cpi.title)}" class="px-1.5 py-0.5 rounded font-bold ${sem(m.cpi.value)}">${m.cpi.text}</span></td>
+                                <td class="p-2 text-center font-mono">${m.startSlip === 0 ? '0 d' : `${m.startSlip > 0 ? '+' : ''}${m.startSlip} d`}</td>
+                                <td class="p-2 text-center font-mono">${m.pDates.length} / ${m.rDates.length} d</td>
+                                <td class="p-2 text-center font-mono">${m.eacDays ? m.eacDays + ' d' : '—'}</td>
+                                <td onclick="openNotesModal('${m.task.id}')" class="p-2 cursor-pointer hover:bg-amber-50/70 transition" title="Clic para ver o agregar notas">
+                                    <div class="flex items-start justify-between gap-1.5">
+                                        <div class="min-w-0">${notePreview}</div>
+                                        ${totalNotes > 1 ? `<span class="shrink-0 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">+${totalNotes - 1}</span>` : ''}
+                                    </div>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody class="divide-y">
-                            ${taskMetrics.sort((a, b) => (a.spi.value ?? 99) - (b.spi.value ?? 99)).map(m => {
-                                const log = Array.isArray(m.task.notesLog) ? m.task.notesLog : [];
-                                const latestNote = log.length > 0 ? log[log.length - 1] : null;
-                                const legacyNote = (m.task.notes || '').trim();
-                                const totalNotes = log.length + (legacyNote ? 1 : 0);
-
-                                const notePreview = latestNote
-                                    ? `<div class="text-[10px] font-bold text-amber-800">${escapeHtml(latestNote.category || 'Nota')} • ${escapeHtml(latestNote.date || '')}</div>
-                                       <div class="text-[11px] text-slate-700 truncate max-w-[220px]" title="${escapeHtml(latestNote.text)}">${escapeHtml(latestNote.text)}</div>`
-                                    : legacyNote
-                                        ? `<div class="text-[11px] text-slate-700 truncate max-w-[220px]" title="${escapeHtml(legacyNote)}">${escapeHtml(legacyNote)}</div>`
-                                        : `<span class="text-[11px] italic text-slate-400">Sin notas — clic para agregar</span>`;
-
-                                return `
-                                <tr class="hover:bg-slate-50 ${activeSCurveOtmId === m.task.id ? 'bg-blue-50/70' : ''}">
-                                    <td class="p-2 font-mono font-bold">${escapeHtml(m.task.code)}</td>
-                                    <td class="p-2 max-w-[240px] truncate" title="${escapeHtml(m.task.description)}">${escapeHtml(m.task.description)}</td>
-                                    <td class="p-2 text-center font-mono text-blue-700 font-semibold">${m.spi.planPct}%</td>
-                                    <td class="p-2 text-center font-mono text-red-600 font-bold">${m.task.progress}%</td>
-                                    <td class="p-2 text-center font-mono font-bold ${m.svPct >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${m.svPct >= 0 ? '+' : ''}${m.svPct.toFixed(0)}%</td>
-                                    <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded font-bold ${sem(m.spi.value)}">${m.spi.text}</span></td>
-                                    <td class="p-2 text-center"><span title="${escapeHtml(m.cpi.title)}" class="px-1.5 py-0.5 rounded font-bold ${sem(m.cpi.value)}">${m.cpi.text}</span></td>
-                                    <td class="p-2 text-center font-mono">${m.startSlip === 0 ? '0 d' : `${m.startSlip > 0 ? '+' : ''}${m.startSlip} d`}</td>
-                                    <td class="p-2 text-center font-mono">${m.pDates.length} / ${m.rDates.length} d</td>
-                                    <td class="p-2 text-center font-mono">${m.eacDays ? m.eacDays + ' d' : '—'}</td>
-                                    <td onclick="openNotesModal('${m.task.id}')" class="p-2 cursor-pointer hover:bg-amber-50/70 transition" title="Clic para ver o agregar notas">
-                                        <div class="flex items-start justify-between gap-1.5">
-                                            <div class="min-w-0">${notePreview}</div>
-                                            ${totalNotes > 1 ? `<span class="shrink-0 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">+${totalNotes - 1}</span>` : ''}
-                                        </div>
-                                    </td>
-                                    <td class="p-2 text-center flex items-center justify-center gap-1">
-                                        <button type="button" onclick="openMetradosModal('${m.task.id}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold" title="Cargar metrados">
-                                            <i class="fa-solid fa-ruler-combined"></i>
-                                        </button>
-                                        <button type="button" onclick="setSCurveOtm('${m.task.id}')" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold">
-                                            Ver curva
-                                        </button>
-                                    </td>
-                                </tr>
-                            `}).join('')}
-                        </tbody>
-                    </table>
-                </div>
+                        `}).join('')}
+                    </tbody>
+                </table>
             </div>
         </div>
     `;
-}
-
-function recordDailyProgress(task, dateStr, progressVal) {
-    if (!task) return;
-    if (!task.dailyProgress || typeof task.dailyProgress !== 'object') {
-        task.dailyProgress = {};
-    }
-    const d = dateStr || getActiveFilterDay() || getTodayStr();
-    task.dailyProgress[d] = Math.min(100, Math.max(0, Math.round(Number(progressVal) || 0)));
-}
-
-function getProgressAtDate(task, cutDateStr) {
-    if (!task?.dailyProgress || Object.keys(task.dailyProgress).length === 0) {
-        return Math.min(100, Math.max(0, Number(task?.progress) || 0));
-    }
-    const cut = cutDateStr || getActiveFilterDay() || getTodayStr();
-    const validDates = Object.keys(task.dailyProgress)
-        .filter(d => d <= cut)
-        .sort();
-    if (validDates.length === 0) return 0; // Aún no había avance registrado en esa fecha
-    return Math.min(100, Math.max(0, Number(task.dailyProgress[validDates[validDates.length - 1]]) || 0));
 }
